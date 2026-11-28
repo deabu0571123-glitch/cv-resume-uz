@@ -1,0 +1,17 @@
+{
+  "name": "CV Builder – Professional Resume Maker",
+  "short_name": "CV Builder",
+  "description": "Bir necha daqiqada professional rezyume (CV) yarating va PDF formatda yuklab oling",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#14285a",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
