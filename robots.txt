@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://deabu0571123-glitch.github.io/cv.resume/sitemap.xml
+Sitemap: https://deabu0571123-glitch.github.io/cv-resume-uz/sitemap.xml
