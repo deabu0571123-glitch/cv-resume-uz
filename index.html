@@ -41,6 +41,8 @@
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- html2pdf for direct PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
         :root {
             --bg: #f4f5f7;
@@ -1036,6 +1038,47 @@
             font-weight: 600;
         }
 
+        /* Preset & QR-Code Styles */
+        .preset-btn {
+            white-space: nowrap;
+            font-size: 11px;
+            padding: 4px 8px;
+            background: var(--bg);
+            border: 1px solid var(--ln);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .preset-btn:hover {
+            border-color: var(--pr);
+            background: var(--cd);
+            transform: translateY(-1px);
+        }
+        .cv-qr-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+            padding: 6px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        .cv-qr {
+            width: 54px;
+            height: 54px;
+            display: block;
+        }
+        .cv-qr-lbl {
+            font-size: 8px;
+            color: #666;
+            margin-top: 2px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
         /* SEO Content & FAQ Styles */
         .seo-section {
             max-width: 900px;
@@ -1277,6 +1320,13 @@
                     <div class="row"><input id="nm" data-t="cvname" placeholder="CV"><button class="btn s"
                             id="dup"></button><button class="btn s" id="rst"></button><button class="btn s p"
                             id="vb">🎤</button></div>
+                    <div class="row" style="gap:4px;overflow-x:auto;padding-bottom:2px;">
+                        <span style="font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;">⚡ Namuna:</span>
+                        <button type="button" class="preset-btn" data-preset="dev">💻 Dasturchi</button>
+                        <button type="button" class="preset-btn" data-preset="design">🎨 Dizayner</button>
+                        <button type="button" class="preset-btn" data-preset="manager">📈 Menejer</button>
+                        <button type="button" class="preset-btn" data-preset="teacher">👨‍🏫 O‘qituvchi</button>
+                    </div>
                     <div class="row"><span id="cl" style="font-size:12px;color:var(--mu)"></span>
                         <div class="bar"><i id="bi"></i></div><b id="pc"></b>
                     </div>
@@ -1421,9 +1471,11 @@
             const ct = `<div class=ct>${d.phone ? `<div>☎ ${esc(d.phone)}</div>` : ""}${d.email ? `<div>✉ ${esc(d.email)}</div>` : ""}${d.addr ? `<div>⌖ ${esc(d.addr)}</div>` : ""}${d.age ? `<div>☺ ${esc(d.age)}</div>` : ""}</div>`;
             const ph = d.photo ? `<img class=ph src="${d.photo}" alt="">` : "", isS = k => k == "skills" || k == "languages";
             const nm = `<h1>${esc(d.fn) || "Your"} <b>${esc(d.ln) || "Name"}</b></h1><div class=tt>${esc(d.ttl)}</div>`;
+            const qrTarget = d.phone ? `tel:${d.phone}` : (d.email ? `mailto:${d.email}` : "https://deabu0571123-glitch.github.io/cv-builder/");
+            const qrBlock = `<div class=cv-qr-wrap><img class=cv-qr src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(qrTarget)}&color=14285a" alt="QR"><span class=cv-qr-lbl>Scan Me</span></div>`;
             const st = `--ac:${c.ac};${c.font != "default" ? "--ff:" + FONTS[c.font] : ""}`;
-            return side ? `<div class="cv t${n} side" style="${st}"><aside>${ph}${ct}${c.order.filter(isS).map(sec).join("")}</aside><main><header class=hd><div>${nm}</div></header>${c.order.filter(k => !isS(k)).map(sec).join("")}</main></div>`
-                : `<div class="cv t${n}" style="${st}"><header class=hd><div>${nm}${ct}</div>${ph}</header><div class=body>${c.order.map(sec).join("")}</div></div>`
+            return side ? `<div class="cv t${n} side" style="${st}"><aside>${ph}${ct}${qrBlock}${c.order.filter(isS).map(sec).join("")}</aside><main><header class=hd><div>${nm}</div></header>${c.order.filter(k => !isS(k)).map(sec).join("")}</main></div>`
+                : `<div class="cv t${n}" style="${st}"><header class=hd><div>${nm}${ct}</div>${ph}${qrBlock}</header><div class=body>${c.order.map(sec).join("")}</div></div>`
         }
         function pct() { const d = cv().d, f = [d.fn, d.ln, d.ttl, d.about, d.phone, d.email, d.addr, d.photo, d.experience.length, d.education.length, d.skills.length > 2, d.languages.length, d.certs.length]; return Math.round(f.filter(Boolean).length / f.length * 100) }
         function fit() { const w = $("#pvw").clientWidth - 32; $("#pv").style.setProperty("--z", Math.min(1, w / 794)) }
@@ -1478,11 +1530,116 @@
         $("#dup").onclick = () => { const id = "c" + Date.now(), c = JSON.parse(JSON.stringify(cv())); c.name += " (copy)"; db.cvs[id] = c; db.cur = id; sv(); chrome(); toast(t("saved")) };
         $("#rst").onclick = () => { if (confirm(t("sure"))) { const n = cv().name; db.cvs[db.cur] = { ...def(), name: n }; sv(); chrome() } };
         $("#bS").onclick = () => { sv(); toast("✓ " + t("saved")); sendCVToBot("Saqlandi (Save CV)") }; $("#bPr").onclick = () => { render(); print(); sendCVToBot("Chop etish (Print CV)") };
-        $("#bPdf").onclick = () => { render(); toast(t("hint")); setTimeout(print, 900); sendCVToBot("PDF yuklab olish") };
+        $("#bPdf").onclick = async () => {
+            render();
+            toast("PDF tayyorlanmoqda... ⏳");
+            sendCVToBot("PDF yuklab olish");
+            const el = document.querySelector("#pv .cv");
+            if (window.html2pdf && el) {
+                const opt = {
+                    margin: 0,
+                    filename: (cv().name || "CV") + ".pdf",
+                    image: { type: "jpeg", quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+                    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+                };
+                try {
+                    await html2pdf().set(opt).from(el).save();
+                    toast("✓ PDF muvaffaqiyatli yuklab olindi!");
+                    return;
+                } catch (e) {
+                    console.warn("html2pdf failed, fallback to print", e);
+                }
+            }
+            toast(t("hint"));
+            setTimeout(print, 800);
+        };
         $("#bE").onclick = () => { document.body.classList.remove("pv"); const f = document.querySelector("#form input"); f && f.focus() };
         $("#tE").onclick = () => document.body.classList.remove("pv"); $("#tP").onclick = () => { document.body.classList.add("pv"); setTimeout(fit, 50) };
         $("#h1b").onclick = () => go(1); $("#h2b").onclick = () => $("#gal").scrollIntoView({ behavior: "smooth" }); $("#logo").onclick = () => go(0);
         $("#gal").onclick = e => { const c = e.target.closest("[data-tp]"); if (c) { cv().tpl = +c.dataset.tp; sv(); sync(); go(1) } };
+
+        const PRESETS = {
+            dev: {
+                ttl: "Frontend & Full-Stack Developer",
+                about: "Yuqori unumdorlikka ega zamonaviy veb va mobil ilovalar yaratish bo'yicha 4+ yillik tajribaga ega dasturchi. Yangi texnologiyalarni tez o'zlashtiraman va jamoada samarali ishlayman.",
+                skills: ["JavaScript", "TypeScript", "React.js", "Node.js", "HTML5 & CSS3", "Git & GitHub", "REST API", "Tailwind CSS"],
+                experience: [
+                    { job: "Senior Frontend Developer", company: "Tech Solutions Inc.", loc: "Toshkent", start: "2023", end: "Hozirgacha", desc: "React va Next.js asosida 10 dan ortiq yirik loyihalarni ishlab chiqdim. Sayt yuklanish tezligini 40% ga yaxshiladim." },
+                    { job: "Web Developer", company: "Digital Agency", loc: "Samarqand", start: "2021", end: "2023", desc: "Mijozlar uchun responsiv veb-saytlar va CRM tizimlari interfeysini yaratdim." }
+                ],
+                education: [
+                    { school: "TATU (Toshkent Axborot Texnologiyalari Universiteti)", degree: "Bakalavr", field: "Dasturiy injiniring", sy: "2019", gy: "2023" }
+                ],
+                certs: [
+                    { certName: "Meta Front-End Developer Certificate", org: "Coursera", date: "2023" }
+                ]
+            },
+            design: {
+                ttl: "UI/UX & Product Designer",
+                about: "Foydalanuvchilar uchun qulay, chiroyli va konversiyasi yuqori bo'lgan raqamli interfeyslar yaratuvchi tajribali mahsulot dizayneri.",
+                skills: ["Figma", "UI/UX Design", "Wireframing", "Prototyping", "Design Systems", "User Research", "Adobe Photoshop", "Illustrator"],
+                experience: [
+                    { job: "Lead UI/UX Designer", company: "Creative Studio", loc: "Toshkent", start: "2022", end: "Hozirgacha", desc: "Mobil ilovalar va veb-platformalar dizaynini boshqardim, konversiya ko'rsatkichini 35% ga oshirdim." },
+                    { job: "Junior Designer", company: "Media Pro", loc: "Toshkent", start: "2020", end: "2022", desc: "Brending, ijtimoiy tarmoqlar grafikalari va veb-sahifa dizaynlarini tayyorladim." }
+                ],
+                education: [
+                    { school: "Milliy San'at va Dizayn Instituti", degree: "Bakalavr", field: "Grafik Dizayn", sy: "2018", gy: "2022" }
+                ],
+                certs: [
+                    { certName: "Google UX Design Professional", org: "Google", date: "2022" }
+                ]
+            },
+            manager: {
+                ttl: "Loyiha Menejeri / Sotuv Bo'limi Boshlig'i",
+                about: "Mijozlar bilan muzokaralar olib borish, jamoani boshqarish va sotuv hajmini oshirish bo'yicha kuchli ko'nikmalarga ega strategik rahbar.",
+                skills: ["Loyiha boshqaruvi", "B2B Sotuv", "Muzokaralar olib borish", "CRM (Bitrix24, AmoCRM)", "Jamoa boshqaruvi", "Strategik rejalashtirish"],
+                experience: [
+                    { job: "Sotuv va Marketing bo'limi boshlig'i", company: "Grand Trade MCHJ", loc: "Toshkent", start: "2022", end: "Hozirgacha", desc: "Yillik sotuv rejasini 130% ga bajardim, 15 kishilik sotuv jamoasini samarali boshqardim." },
+                    { job: "Katta Sotuv Menejeri", company: "Global Express", loc: "Toshkent", start: "2019", end: "2022", desc: "50+ yirik korporativ mijozlar bilan uzoq muddatli shartnomalar imzoladim." }
+                ],
+                education: [
+                    { school: "Toshkent Davlat Iqtisodiyot Universiteti", degree: "Magistr", field: "Biznes Boshqaruvi (MBA)", sy: "2017", gy: "2021" }
+                ],
+                certs: [
+                    { certName: "Project Management Professional (PMP)", org: "PMI", date: "2023" }
+                ]
+            },
+            teacher: {
+                ttl: "Oliy toifali Pedagog & Ingliz tili o'qituvchisi",
+                about: "Zamonaviy interaktiv metodikalar asosida ta'lim beruvchi, o'quvchilar natijalarini kafolatlaydigan xalqaro sertifikatli o'qituvchi.",
+                skills: ["IELTS Instruction (Band 8.5)", "Interaktiv metodlar", "Dars rejalarini tuzish", "Online ta'lim", "Pedagogik psixologiya"],
+                experience: [
+                    { job: "Katta Ingliz tili o'qituvchisi", company: "Cambridge Learning Center", loc: "Toshkent", start: "2021", end: "Hozirgacha", desc: "200 dan ortiq o'quvchilarga IELTS 7.0+ natija olishlariga yordam berdim." },
+                    { job: "Ingliz tili fani o'qituvchisi", company: "Prezident Ta'lim Muassasalari", loc: "Toshkent", start: "2019", end: "2021", desc: "Innovatsion o'quv dasturlarini joriy qildim." }
+                ],
+                education: [
+                    { school: "O'zbekiston Davlat Jahon Tillari Universiteti", degree: "Bakalavr", field: "Ingliz filologiyasi", sy: "2015", gy: "2019" }
+                ],
+                certs: [
+                    { certName: "TESOL / TEFL 120-hour Certificate", org: "International Open Academy", date: "2020" }
+                ]
+            }
+        };
+
+        document.addEventListener("click", e => {
+            const btn = e.target.closest(".preset-btn");
+            if (btn && btn.dataset.preset) {
+                const p = PRESETS[btn.dataset.preset];
+                if (p) {
+                    const d = cv().d;
+                    d.ttl = p.ttl;
+                    d.about = p.about;
+                    d.skills = [...p.skills];
+                    d.experience = JSON.parse(JSON.stringify(p.experience));
+                    d.education = JSON.parse(JSON.stringify(p.education));
+                    d.certs = JSON.parse(JSON.stringify(p.certs));
+                    build();
+                    upd();
+                    toast("⚡ " + p.ttl + " namunasi yuklandi!");
+                }
+            }
+        });
         const FT = { uz: ["Mahmudov Abubakr", "Izohlar", "Ismingiz", "Izoh yozing…", "Yuborish", "Izoh qoldirish uchun claude.ai hisobingiz bilan kiring.", "Hozircha izoh yo‘q"], en: ["Mahmudov Abubakr", "Comments", "Your name", "Write a comment…", "Send", "Sign in to claude.ai to leave a comment.", "No comments yet"], ru: ["Махмудов Абубакр", "Комментарии", "Ваше имя", "Напишите комментарий…", "Отправить", "Войдите в claude.ai, чтобы оставить комментарий.", "Комментариев пока нет"] };
         const ME = { uz: ["Mahmudov Abubakr", "CV Builder yaratuvchisi. Men bu saytni har kim professional CV’ni oson va tez yaratishi uchun qildim. Telegram: @A_B_U_B_A_K_R_X_O_N"], en: ["Mahmudov Abubakr", "Creator of CV Builder. I made this site so anyone can build a professional CV easily and quickly. Telegram: @A_B_U_B_A_K_R_X_O_N"], ru: ["Махмудов Абубакр", "Создатель CV Builder. Я сделал этот сайт, чтобы каждый мог легко и быстро создать профессиональное резюме. Telegram: @A_B_U_B_A_K_R_X_O_N"] };
         const ft = i => FT[db.lang][i];
