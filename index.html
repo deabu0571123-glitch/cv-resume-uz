@@ -167,20 +167,28 @@
 
         .me {
             max-width: 760px;
-            margin: 0 auto;
-            padding: 36px 20px 0;
+            margin: 28px auto 0;
+            padding: 22px 26px;
             text-align: center;
+            background: var(--cd);
+            border: 1px solid var(--ln);
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
             animation: in .6s
         }
 
         .me h2 {
-            margin: 0 0 6px;
-            font-size: 22px
+            margin: 0 0 8px;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--tx);
         }
 
         .me p {
             margin: 0;
-            color: var(--mu)
+            color: var(--mu);
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .hero {
@@ -1640,8 +1648,25 @@
                 }
             }
         });
-        const FT = { uz: ["Mahmudov Abubakr", "Izohlar", "Ismingiz", "Izoh yozing…", "Yuborish", "Izoh qoldirish uchun claude.ai hisobingiz bilan kiring.", "Hozircha izoh yo‘q"], en: ["Mahmudov Abubakr", "Comments", "Your name", "Write a comment…", "Send", "Sign in to claude.ai to leave a comment.", "No comments yet"], ru: ["Махмудов Абубакр", "Комментарии", "Ваше имя", "Напишите комментарий…", "Отправить", "Войдите в claude.ai, чтобы оставить комментарий.", "Комментариев пока нет"] };
-        const ME = { uz: ["Mahmudov Abubakr", "CV Builder yaratuvchisi. Men bu saytni har kim professional CV’ni oson va tez yaratishi uchun qildim. Telegram: @A_B_U_B_A_K_R_X_O_N"], en: ["Mahmudov Abubakr", "Creator of CV Builder. I made this site so anyone can build a professional CV easily and quickly. Telegram: @A_B_U_B_A_K_R_X_O_N"], ru: ["Махмудов Абубакр", "Создатель CV Builder. Я сделал этот сайт, чтобы каждый мог легко и быстро создать профессиональное резюме. Telegram: @A_B_U_B_A_K_R_X_O_N"] };
+        const FT = {
+            uz: ["Abubakr Mahmudov", "Izohlar va Fikrlar", "Ismingiz", "Fikr yoki taklifingizni yozing…", "Yuborish", "Izoh qoldirish uchun xabaringizni yozing.", "Hozircha izohlar yo‘q"],
+            en: ["Abubakr Mahmudov", "Comments & Feedback", "Your Name", "Write your feedback or ideas…", "Submit", "Write your thoughts to leave a comment.", "No comments yet"],
+            ru: ["Абубакр Махмудов", "Отзывы и Комментарии", "Ваше имя", "Напишите ваш отзыв или предложение…", "Отправить", "Оставьте комментарий, чтобы поделиться мнением.", "Пока нет комментариев"]
+        };
+        const ME = {
+            uz: [
+                "Abubakr Mahmudov · Dasturchi & Loyiha Asoschisi",
+                "CV Builder — zamonaviy talablar asosida yaratilgan professional rezyume platformasi. Har bir mutaxassis o‘z tajribasini chiroyli, aniq va xalqaro standartlarga mos tarzda taqdim etishi uchun ishlab chiqildi. Savol va takliflar uchun: @A_B_U_B_A_K_R_X_O_N"
+            ],
+            en: [
+                "Abubakr Mahmudov · Founder & Lead Developer",
+                "CV Builder is an intuitive, modern platform designed to help job seekers build stunning, professional resumes in minutes. Built to empower careers worldwide. Let's connect: @A_B_U_B_A_K_R_X_O_N"
+            ],
+            ru: [
+                "Абубакр Махмудов · Основатель и Разработчик",
+                "CV Builder — это современная и быстрая платформа для создания профессиональных резюме по мировым стандартам. Создано, чтобы помочь каждому специалисту получить работу мечты. Связь: @A_B_U_B_A_K_R_X_O_N"
+            ]
+        };
         const ft = i => FT[db.lang][i];
         function ftxt() { vtxt(); const m = ME[db.lang]; $("#mh").textContent = m[0]; $("#mp").textContent = m[1]; $("#fme").textContent = "· " + ft(0); $("#fh").textContent = ft(1); $("#cname").placeholder = ft(2); $("#ctext").placeholder = ft(3); $("#csend").textContent = ft(4); if (!window.cdb) $("#cn").textContent = window.cdbTried ? ft(5) : "" }
         let cdb = null, own = false;
