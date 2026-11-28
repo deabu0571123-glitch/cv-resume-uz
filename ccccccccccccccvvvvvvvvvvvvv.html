@@ -13,11 +13,11 @@
     <meta name="author" content="Mahmudov Abubakr">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="language" content="Uzbek, English, Russian">
-    <link rel="canonical" href="https://deabu0571123-glitch.github.io/cv-builder/">
+    <link rel="canonical" href="https://deabu0571123-glitch.github.io/cv.resume/">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://deabu0571123-glitch.github.io/cv-builder/">
+    <meta property="og:url" content="https://deabu0571123-glitch.github.io/cv.resume/">
     <meta property="og:title" content="CV Builder – Professional Rezyume va CV Yaratish Onlayn">
     <meta property="og:description" content="Bir necha daqiqada professional rezyume (CV) yarating va PDF formatda bepul yuklab oling. Zamonaviy shablonlar va oson tahrirlovchi.">
     <meta property="og:site_name" content="CV Builder">
@@ -27,7 +27,7 @@
     
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://deabu0571123-glitch.github.io/cv-builder/">
+    <meta name="twitter:url" content="https://deabu0571123-glitch.github.io/cv.resume/">
     <meta name="twitter:title" content="CV Builder – Professional Rezyume va CV Yaratish Onlayn">
     <meta name="twitter:description" content="Professional rezyume (CV) yarating va PDF formatda bepul yuklab oling.">
 
@@ -1164,17 +1164,17 @@
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://deabu0571123-glitch.github.io/cv-builder/#website",
-          "url": "https://deabu0571123-glitch.github.io/cv-builder/",
+          "@id": "https://deabu0571123-glitch.github.io/cv.resume/#website",
+          "url": "https://deabu0571123-glitch.github.io/cv.resume/",
           "name": "CV Builder",
           "description": "Professional rezyume va CV yaratish onlayn platformasi",
           "inLanguage": ["uz", "ru", "en"]
         },
         {
           "@type": "WebApplication",
-          "@id": "https://deabu0571123-glitch.github.io/cv-builder/#app",
+          "@id": "https://deabu0571123-glitch.github.io/cv.resume/#app",
           "name": "CV Builder Online",
-          "url": "https://deabu0571123-glitch.github.io/cv-builder/",
+          "url": "https://deabu0571123-glitch.github.io/cv.resume/",
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "All",
           "browserRequirements": "Requires JavaScript. Requires HTML5.",
@@ -1187,7 +1187,7 @@
         },
         {
           "@type": "FAQPage",
-          "@id": "https://deabu0571123-glitch.github.io/cv-builder/#faq",
+          "@id": "https://deabu0571123-glitch.github.io/cv.resume/#faq",
           "mainEntity": [
             {
               "@type": "Question",
@@ -1479,7 +1479,7 @@
             const ct = `<div class=ct>${d.phone ? `<div>☎ ${esc(d.phone)}</div>` : ""}${d.email ? `<div>✉ ${esc(d.email)}</div>` : ""}${d.addr ? `<div>⌖ ${esc(d.addr)}</div>` : ""}${d.age ? `<div>☺ ${esc(d.age)}</div>` : ""}</div>`;
             const ph = d.photo ? `<img class=ph src="${d.photo}" alt="">` : "", isS = k => k == "skills" || k == "languages";
             const nm = `<h1>${esc(d.fn) || "Your"} <b>${esc(d.ln) || "Name"}</b></h1><div class=tt>${esc(d.ttl)}</div>`;
-            const qrTarget = d.phone ? `tel:${d.phone}` : (d.email ? `mailto:${d.email}` : "https://deabu0571123-glitch.github.io/cv-builder/");
+            const qrTarget = d.phone ? `tel:${d.phone}` : (d.email ? `mailto:${d.email}` : "https://deabu0571123-glitch.github.io/cv.resume/");
             const qrBlock = `<div class=cv-qr-wrap><img class=cv-qr src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(qrTarget)}&color=14285a" alt="QR"><span class=cv-qr-lbl>Scan Me</span></div>`;
             const st = `--ac:${c.ac};${c.font != "default" ? "--ff:" + FONTS[c.font] : ""}`;
             return side ? `<div class="cv t${n} side" style="${st}"><aside>${ph}${ct}${qrBlock}${c.order.filter(isS).map(sec).join("")}</aside><main><header class=hd><div>${nm}</div></header>${c.order.filter(k => !isS(k)).map(sec).join("")}</main></div>`
