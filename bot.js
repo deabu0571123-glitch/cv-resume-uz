@@ -236,14 +236,22 @@ async function handleUpdate(u) {
 }
 
 async function main() {
-    await tg("deleteWebhook", { drop_pending_updates: false });
-    await tg("setMyCommands", {
-        commands: [
-            { command: "start", description: "Bosh menyu" },
-            { command: "cv", description: "Botda yozib CV yaratish" },
-            { command: "cancel", description: "Bekor qilish" }
-        ]
-    });
+    while (true) {
+        try {
+            await tg("deleteWebhook", { drop_pending_updates: false });
+            await tg("setMyCommands", {
+                commands: [
+                    { command: "start", description: "Bosh menyu" },
+                    { command: "cv", description: "Botda yozib CV yaratish" },
+                    { command: "cancel", description: "Bekor qilish" }
+                ]
+            });
+            break;
+        } catch (err) {
+            console.error("Telegram API ulanishida xatolik (qayta urinilmoqda):", err.message);
+            await new Promise(r => setTimeout(r, 4000));
+        }
+    }
 
     console.log("🤖 CV Builder Telegram Bot ishga tushdi!");
     let offset = 0;
