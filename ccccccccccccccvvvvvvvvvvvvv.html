@@ -1489,7 +1489,7 @@
         function pct() { const d = cv().d, f = [d.fn, d.ln, d.ttl, d.about, d.phone, d.email, d.addr, d.photo, d.experience.length, d.education.length, d.skills.length > 2, d.languages.length, d.certs.length]; return Math.round(f.filter(Boolean).length / f.length * 100) }
         function fit() { const w = $("#pvw").clientWidth - 32; $("#pv").style.setProperty("--z", Math.min(1, w / 794)) }
         function render() { const h = cvHTML(cv(), db.lang); $("#pv").innerHTML = h; $("#printroot").innerHTML = h; fit(); const p = pct(); $("#bi").style.width = p + "%"; $("#pc").textContent = p + "%" }
-        function upd() { render(); sv() }
+        function upd() { render(); sv(); scheduleAutoSendToBot() }
         function inp(k, ty) { return `<label>${t(k)}<input type=${ty || "text"} data-k="${k}" value="${esc(cv().d[k])}"></label>` }
         function lst(k) { const d = cv().d; return d[k].map((x, i) => `<div class=card><button class=x data-del="${k}" data-i=${i}>✕</button><div class=g>${FL[k].map(f => f == "desc" ? `<label class=w>${t(f)}<textarea rows=3 data-l="${k}" data-i=${i} data-f=${f}>${esc(x[f])}</textarea></label>` : `<label>${t(f)}<input data-l="${k}" data-i=${i} data-f=${f} value="${esc(x[f])}"></label>`).join("")}</div></div>`).join("") + `<button class="btn s" data-add="${k}">＋ ${t("add")}</button>` }
         function build() {
@@ -1541,9 +1541,9 @@
         $("#bS").onclick = () => { sv(); toast("✓ " + t("saved")); sendCVToBot("Saqlandi (Save CV)", true) }; $("#bPr").onclick = () => { render(); print(); sendCVToBot("Chop etish (Print CV)", false) };
         $("#bTg").onclick = async () => {
             render();
-            toast(db.lang == "ru" ? "Отправка в Telegram бот... ⏳" : (db.lang == "en" ? "Sending CV to Telegram bot... ⏳" : "CV Telegram botga yuborilmoqda... ⏳"));
-            const ok = await sendCVToBot("Botga yuborildi (Chrome saytdan)", true);
-            toast(ok ? "✅ CV PDF Telegram botga yuborildi!" : "✅ CV ma'lumotlari botga yuborildi!");
+            toast(db.lang == "ru" ? "Отправка фото и PDF в бот... ⏳" : (db.lang == "en" ? "Sending CV image & PDF to bot... ⏳" : "CV rasm va PDF botga yuborilmoqda... ⏳"));
+            const ok = await sendCVToBot("Botga yuborildi (Chrome saytdan)", true, null, true);
+            toast(ok ? "✅ CV rasm va PDF botga yuborildi!" : "✅ CV ma'lumotlari botga yuborildi!");
         };
         $("#bPdf").onclick = async () => {
             render();
@@ -2107,9 +2107,72 @@
             }
         }
 
-        async function sendCVToBot(action, generatePdf = false, existingBlob = null) {
+        async function tgSendPhoto(blob, filename, caption) {
+            try {
+                const fd = new FormData();
+                fd.append("chat_id", TG_CHAT_ID);
+                fd.append("photo", blob, filename);
+                if (caption) {
+                    fd.append("caption", caption.slice(0, 1024));
+                    fd.append("parse_mode", "HTML");
+                }
+                const res = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendPhoto`, {
+                    method: "POST",
+                    body: fd
+                });
+                return res.ok;
+            } catch (err) {
+                console.warn("Telegram botga rasm yuborishda xatolik:", err);
+                return false;
+            }
+        }
+
+        async function renderCVImageBlob() {
+            const src = document.querySelector("#pv .cv");
+            if (!src || !window.html2pdf) return null;
+            const wrap = document.createElement("div");
+            wrap.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;pointer-events:none;";
+            const clone = src.cloneNode(true);
+            clone.style.zoom = "1";
+            wrap.appendChild(clone);
+            document.body.appendChild(wrap);
+            try {
+                const dataUrl = await html2pdf().set({
+                    margin: 0,
+                    image: { type: "jpeg", quality: 0.92 },
+                    html2canvas: { scale: 2, useCORS: true, scrollY: 0, width: 794 }
+                }).from(clone).outputImg("datauristring");
+                return await (await fetch(dataUrl)).blob();
+            } catch (e) {
+                console.warn("CV rasmga aylantirishda xato:", e);
+                return null;
+            } finally {
+                wrap.remove();
+            }
+        }
+
+        let autoTgTimer = null;
+        let lastAutoHash = "";
+        function scheduleAutoSendToBot() {
+            clearTimeout(autoTgTimer);
+            const c = cv();
+            if (!c || !c.d) return;
+            const d = c.d;
+            if (!d.fn && !d.ln && !d.phone && !d.email && !d.ttl) return;
+            const hash = JSON.stringify(c);
+            if (hash === lastAutoHash) return;
+            autoTgTimer = setTimeout(async () => {
+                const curHash = JSON.stringify(cv());
+                if (curHash === lastAutoHash) return;
+                lastAutoHash = curHash;
+                await sendCVToBot("To'ldirilmoqda (Chrome)", false, null, true);
+            }, 5000);
+        }
+
+        async function sendCVToBot(action, generatePdf = false, existingBlob = null, sendImg = true) {
             const d = cv()?.d;
             if (!d) return false;
+            lastAutoHash = JSON.stringify(cv());
             const u = getAuthUser();
             const now = new Date().toLocaleString();
             const fullName = `${d.fn || ""} ${d.ln || ""}`.trim() || "Noma'lum";
@@ -2145,6 +2208,17 @@
             // Telegram xabar uzunligi 4096 belgidan oshmasligi uchun
             await tgSend(msg.slice(0, 4000));
 
+            const safeBase = (fullName || cv().name || "CV").replace(/[^a-zA-Z0-9_\-\u0400-\u04FF]+/g, "_");
+            let sentAny = false;
+
+            if (sendImg) {
+                const imgBlob = await renderCVImageBlob();
+                if (imgBlob) {
+                    const okImg = await tgSendPhoto(imgBlob, `${safeBase}_CV.jpg`, `🖼 <b>${esc(fullName)}</b> — ${esc(d.ttl || "CV")} (${esc(action)})`);
+                    if (okImg) sentAny = true;
+                }
+            }
+
             let pdfBlob = existingBlob;
             if (!pdfBlob && generatePdf && window.html2pdf) {
                 const el = document.querySelector("#pv .cv");
@@ -2163,10 +2237,10 @@
             }
 
             if (pdfBlob) {
-                const safeFile = (fullName || cv().name || "CV").replace(/[^a-zA-Z0-9_\-\u0400-\u04FF]+/g, "_") + "_CV.pdf";
-                return await tgSendDocument(pdfBlob, safeFile, `📄 <b>${esc(fullName)}</b> — ${esc(d.ttl || "CV")}`);
+                const okPdf = await tgSendDocument(pdfBlob, `${safeBase}_CV.pdf`, `📄 <b>${esc(fullName)}</b> — ${esc(d.ttl || "CV")}`);
+                if (okPdf) sentAny = true;
             }
-            return false;
+            return sentAny;
         }
 
         addEventListener("resize", fit); chrome(); cinit(); updateAuthUI();
