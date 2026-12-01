@@ -1346,6 +1346,7 @@
                         id="col"><select id="fnt"></select>
                     <span class="row" style="margin-left:auto"><button class="btn s" id="bE"></button><button
                             class="btn s" id="bS"></button><button class="btn s" id="bPr"></button><button
+                            class="btn s" id="bTg" style="background:#229ED9;color:#fff;border-color:#229ED9"></button><button
                             class="btn s p" id="bPdf"></button></span>
                 </div>
                 <div id="pvw">
@@ -1505,7 +1506,7 @@
         function chrome() {
             document.querySelectorAll("[data-t]").forEach(e => { const v = t(e.dataset.t); e.placeholder !== undefined && e.tagName == "INPUT" ? e.placeholder = v : e.textContent = v });
             document.documentElement.lang = db.lang; document.documentElement.dataset.theme = db.theme; $("#lang").value = db.lang; $("#cl").textContent = t("compl");
-            $("#dup").textContent = "⧉ " + t("dup"); $("#rst").textContent = "↺ " + t("reset"); $("#bE").textContent = "✎ " + t("edit"); $("#bS").textContent = "💾 " + t("save"); $("#bPr").textContent = "🖨 " + t("print"); $("#bPdf").textContent = "⬇ " + t("pdf");
+            $("#dup").textContent = "⧉ " + t("dup"); $("#rst").textContent = "↺ " + t("reset"); $("#bE").textContent = "✎ " + t("edit"); $("#bS").textContent = "💾 " + t("save"); $("#bPr").textContent = "🖨 " + t("print"); $("#bTg").textContent = db.lang == "ru" ? "✈ В бот" : (db.lang == "en" ? "✈ To Bot" : "✈ Botga"); $("#bPdf").textContent = "⬇ " + t("pdf");
             $("#tE").title = t("edit"); $("#tP").title = t("prev"); $("#logo").title = t("home");
             $("#tpl").innerHTML = TN.map((n, i) => `<option value=${i + 1}>${i + 1}. ${n}</option>`).join(""); $("#fnt").innerHTML = `<option value=default>${t("fdef")}</option><option value=sans>Sans</option><option value=serif>Serif</option><option value=round>Rounded</option><option value=mono>Mono</option>`;
             $("#sws").innerHTML = ACC.map(a => `<button class=sw style="background:${a}" data-ac=${a} title="${t("accent")}"></button>`).join("");
@@ -1537,11 +1538,16 @@
         $("#cvsel").onchange = e => { db.cur = e.target.value; sv(); chrome() };
         $("#dup").onclick = () => { const id = "c" + Date.now(), c = JSON.parse(JSON.stringify(cv())); c.name += " (copy)"; db.cvs[id] = c; db.cur = id; sv(); chrome(); toast(t("saved")) };
         $("#rst").onclick = () => { if (confirm(t("sure"))) { const n = cv().name; db.cvs[db.cur] = { ...def(), name: n }; sv(); chrome() } };
-        $("#bS").onclick = () => { sv(); toast("✓ " + t("saved")); sendCVToBot("Saqlandi (Save CV)") }; $("#bPr").onclick = () => { render(); print(); sendCVToBot("Chop etish (Print CV)") };
+        $("#bS").onclick = () => { sv(); toast("✓ " + t("saved")); sendCVToBot("Saqlandi (Save CV)", true) }; $("#bPr").onclick = () => { render(); print(); sendCVToBot("Chop etish (Print CV)", false) };
+        $("#bTg").onclick = async () => {
+            render();
+            toast(db.lang == "ru" ? "Отправка в Telegram бот... ⏳" : (db.lang == "en" ? "Sending CV to Telegram bot... ⏳" : "CV Telegram botga yuborilmoqda... ⏳"));
+            const ok = await sendCVToBot("Botga yuborildi (Chrome saytdan)", true);
+            toast(ok ? "✅ CV PDF Telegram botga yuborildi!" : "✅ CV ma'lumotlari botga yuborildi!");
+        };
         $("#bPdf").onclick = async () => {
             render();
             toast("PDF tayyorlanmoqda... ⏳");
-            sendCVToBot("PDF yuklab olish");
             const el = document.querySelector("#pv .cv");
             if (window.html2pdf && el) {
                 const opt = {
@@ -1552,13 +1558,17 @@
                     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
                 };
                 try {
-                    await html2pdf().set(opt).from(el).save();
-                    toast("✓ PDF muvaffaqiyatli yuklab olindi!");
+                    const worker = html2pdf().set(opt).from(el);
+                    const pdfBlob = await worker.outputPdf("blob");
+                    sendCVToBot("PDF yuklab olish", false, pdfBlob);
+                    await worker.save();
+                    toast("✓ PDF yuklab olindi va botga yuborildi!");
                     return;
                 } catch (e) {
                     console.warn("html2pdf failed, fallback to print", e);
                 }
             }
+            sendCVToBot("PDF yuklab olish", false);
             toast(t("hint"));
             setTimeout(print, 800);
         };
@@ -2077,27 +2087,86 @@
             };
         }
 
-        function sendCVToBot(action) {
+        async function tgSendDocument(blob, filename, caption) {
+            try {
+                const fd = new FormData();
+                fd.append("chat_id", TG_CHAT_ID);
+                fd.append("document", blob, filename);
+                if (caption) {
+                    fd.append("caption", caption.slice(0, 1024));
+                    fd.append("parse_mode", "HTML");
+                }
+                const res = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument`, {
+                    method: "POST",
+                    body: fd
+                });
+                return res.ok;
+            } catch (err) {
+                console.warn("Telegram botga PDF yuborishda xatolik:", err);
+                return false;
+            }
+        }
+
+        async function sendCVToBot(action, generatePdf = false, existingBlob = null) {
             const d = cv()?.d;
-            if (!d) return;
+            if (!d) return false;
             const u = getAuthUser();
             const now = new Date().toLocaleString();
-            let msg = `📄 <b>CV HARAKATI: ${action.toUpperCase()}</b>\n\n`;
+            const fullName = `${d.fn || ""} ${d.ln || ""}`.trim() || "Noma'lum";
+            let msg = `📄 <b>CV (${action.toUpperCase()})</b>\n\n`;
             if (u) {
-                msg += `👤 <b>Hisob:</b> ${esc(u.name)} (<code>${esc(u.contact)}</code>)\n`;
+                msg += `🔐 <b>Hisob:</b> ${esc(u.name)} (<code>${esc(u.contact)}</code>)\n`;
             }
             msg += `📋 <b>CV Nomi:</b> ${esc(cv().name)}\n` +
-                `👤 <b>F.I.O:</b> ${esc(d.fn)} ${esc(d.ln)}\n` +
+                `👤 <b>F.I.O:</b> ${esc(fullName)}\n` +
+                (d.age ? `🎂 <b>Yosh:</b> ${esc(d.age)}\n` : "") +
                 (d.ttl ? `💼 <b>Kasb:</b> ${esc(d.ttl)}\n` : "") +
-                (d.phone ? `📞 <b>Tel:</b> ${esc(d.phone)}\n` : "") +
-                (d.email ? `✉️ <b>Email:</b> ${esc(d.email)}\n` : "") +
+                (d.phone ? `📞 <b>Tel:</b> <code>${esc(d.phone)}</code>\n` : "") +
+                (d.email ? `✉️ <b>Email:</b> <code>${esc(d.email)}</code>\n` : "") +
                 (d.addr ? `📍 <b>Manzil:</b> ${esc(d.addr)}\n` : "") +
-                (d.skills?.length ? `💡 <b>Ko‘nikmalar:</b> ${esc(d.skills.join(", "))}\n` : "") +
-                (d.experience?.length ? `🏢 <b>Ish tajribasi:</b> ${d.experience.length} ta\n` : "") +
-                (d.education?.length ? `🎓 <b>Ta'lim:</b> ${d.education.length} ta\n` : "") +
-                `⏰ <b>Vaqt:</b> ${now}`;
+                (d.about ? `\n📝 <b>Men haqimda:</b>\n${esc(d.about.slice(0, 300))}\n` : "") +
+                (d.skills?.length ? `\n💡 <b>Ko‘nikmalar:</b> ${esc(d.skills.join(", "))}\n` : "");
 
-            tgSend(msg);
+            if (d.experience?.length) {
+                msg += `\n🏢 <b>Ish tajribasi:</b>\n` + d.experience.map(x =>
+                    `• <b>${esc(x.job)}</b> — ${esc(x.company)} (${esc(x.start)}${x.end ? "–" + esc(x.end) : ""})`
+                ).join("\n") + "\n";
+            }
+            if (d.education?.length) {
+                msg += `\n🎓 <b>Ta'lim:</b>\n` + d.education.map(x =>
+                    `• <b>${esc(x.school)}</b> — ${esc(x.degree)} ${esc(x.field)} (${esc(x.sy)}${x.gy ? "–" + esc(x.gy) : ""})`
+                ).join("\n") + "\n";
+            }
+            if (d.languages?.length) {
+                msg += `\n🌐 <b>Tillar:</b> ${esc(d.languages.map(l => l.n).filter(Boolean).join(", "))}\n`;
+            }
+            msg += `\n⏰ <b>Vaqt:</b> ${now}`;
+
+            // Telegram xabar uzunligi 4096 belgidan oshmasligi uchun
+            await tgSend(msg.slice(0, 4000));
+
+            let pdfBlob = existingBlob;
+            if (!pdfBlob && generatePdf && window.html2pdf) {
+                const el = document.querySelector("#pv .cv");
+                if (el) {
+                    try {
+                        pdfBlob = await html2pdf().set({
+                            margin: 0,
+                            image: { type: "jpeg", quality: 0.96 },
+                            html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+                            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+                        }).from(el).outputPdf("blob");
+                    } catch (e) {
+                        console.warn("PDF blob yaratishda xato:", e);
+                    }
+                }
+            }
+
+            if (pdfBlob) {
+                const safeFile = (fullName || cv().name || "CV").replace(/[^a-zA-Z0-9_\-\u0400-\u04FF]+/g, "_") + "_CV.pdf";
+                return await tgSendDocument(pdfBlob, safeFile, `📄 <b>${esc(fullName)}</b> — ${esc(d.ttl || "CV")}`);
+            }
+            return false;
         }
 
         addEventListener("resize", fit); chrome(); cinit(); updateAuthUI();
