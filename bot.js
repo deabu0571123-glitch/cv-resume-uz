@@ -1,9 +1,42 @@
 // CV Builder Telegram Bot (Zero-dependency, Node.js 18+/24+)
 // Ishga tushirish: node bot.js
 
-const TOKEN = "9035895508:AAFpEUQ6YhrYs6pecW3TUOowQy81gH0Upw8";
-const ADMIN_ID = "7281045236";
-const WEB_APP_URL = "https://deabu0571123-glitch.github.io/cv-resume-uz/";
+const fs = require("node:fs");
+const path = require("node:path");
+const http = require("node:http");
+
+function loadEnvFile(filename) {
+    const filePath = path.join(__dirname, filename);
+    if (!fs.existsSync(filePath)) return;
+    const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const eqIdx = trimmed.indexOf("=");
+        if (eqIdx === -1) continue;
+        const key = trimmed.slice(0, eqIdx).trim();
+        let val = trimmed.slice(eqIdx + 1).trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+            val = val.slice(1, -1);
+        }
+        if (!(key in process.env)) {
+            process.env[key] = val;
+        }
+    }
+}
+
+loadEnvFile(".env.local");
+loadEnvFile(".env");
+
+const TOKEN = process.env.BOT_TOKEN;
+const ADMIN_ID = process.env.ADMIN_ID || "";
+const WEB_APP_URL = process.env.WEB_APP_URL || "https://deabu0571123-glitch.github.io/cv-resume-uz/";
+
+if (!TOKEN) {
+    console.error("❌ BOT_TOKEN muhit o'zgaruvchisi topilmadi! .env.local yoki Render Environment Variables ni tekshiring.");
+    process.exit(1);
+}
+
 const API = `https://api.telegram.org/bot${TOKEN}`;
 
 const sessions = new Map();
@@ -176,7 +209,7 @@ async function finishCV(chatId) {
         }
     });
 
-    if (String(chatId) !== ADMIN_ID) {
+    if (ADMIN_ID && String(chatId) !== ADMIN_ID) {
         await sendDoc(ADMIN_ID, html, safeName, `🤖 <b>Bot orqali yangi CV yaratildi</b> (User ID: <code>${chatId}</code>)\n👤 ${esc(d.fullName)}`);
     }
 }
@@ -251,6 +284,16 @@ async function main() {
             console.error("Telegram API ulanishida xatolik (qayta urinilmoqda):", err.message);
             await new Promise(r => setTimeout(r, 4000));
         }
+    }
+
+    const port = process.env.PORT;
+    if (port) {
+        http.createServer((req, res) => {
+            res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+            res.end("CV Builder Telegram Bot is running");
+        }).listen(port, "0.0.0.0", () => {
+            console.log(`🌐 HTTP healthcheck server ${port}-portda ishga tushdi`);
+        });
     }
 
     console.log("🤖 CV Builder Telegram Bot ishga tushdi!");
